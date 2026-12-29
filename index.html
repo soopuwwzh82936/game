@@ -629,6 +629,159 @@ body:has(dialog[open]){overflow:auto}
   .mine-title h2{font-size:14px}
   .op-title .mana-count{font-size:10.5px}
 }
+/* Keep the two rows of cards on screen on short and landscape devices. */
+.side-label{white-space:nowrap}
+#panel .board-read{color:#1b554d;font-weight:560;font-size:13px;line-height:1.6;background:#e2eee2;border-left:3px solid #347063;padding:7px 10px;border-radius:0 7px 7px 0;margin:8px 0}
+#panel .board-read b{font-weight:750;margin-right:6px}
+@media(max-width:365px){
+  .side-label::before,.side-label::after{display:none}
+  .side-label{letter-spacing:.05em}
+  #turn-badge::before,#turn-badge::after{display:none}
+  .duel{gap:4vw}
+  .arena{padding-inline:9px}
+  .mine-title,.hand-actions{gap:4px}
+  .hand-top{margin-inline:0}
+  .hand-actions button{padding-inline:6px}
+  .controls button{height:34px}
+  .small-hand{max-width:68%}
+  .hand .inscription{height:40%;padding-bottom:3%}
+  .hand .spell-name{font-size:14px}
+  .hand .spell-name::before,.hand .spell-name::after{width:8%}
+  .hand .chain-mark{top:49%;font-size:10px}
+  .footline{min-height:33px}
+}
+@media(max-width:365px) and (max-height:600px){
+  :root{--slot-w:72px;--gap:7px}
+  body{padding-block:5px 6px}
+  .opponent-bar{margin-bottom:3px}
+  .slot{aspect-ratio:1/1.39}
+  .empty{font-size:11px}
+  .announce{margin-top:4px}
+  .small-pick .tile,.small-pick .pull-preview{height:24px;width:24px}
+  .hand .card{min-height:105px}
+  .hand .card .cost{font-size:10.5px}
+}
+@media (min-width:540px) and (max-height:655px) and (orientation:landscape){
+  :root{--slot-w:clamp(64px,24.5svh,125px);--board-radius:16px;--gap:clamp(6px,2svh,13px)}
+  body{padding:clamp(5px,1.6svh,12px) clamp(10px,1.8vw,20px)}
+  .game{width:min(100%,213svh,1120px);max-width:none;grid-template-columns:minmax(0,47fr) minmax(0,53fr);align-items:center;column-gap:clamp(11px,2vw,28px)}
+  .topbar{grid-column:1/-1}
+  .controls button{height:clamp(32px,8.6svh,40px);font-size:13px;padding-inline:10px}
+  h1{font-size:clamp(20px,4.5svh,27px)}
+  .brand{font-size:21px}
+  .title-wrap{gap:7px}
+  .score{gap:4px;font-size:13px;padding-left:9px}
+  .board{padding:4px}
+  .balance{padding:6px 6% 0}
+  .balance-head{font-size:14px}
+  .balance-head b{font-size:12px;margin:0}
+  #turn-badge{font-size:12.5px;gap:6px;letter-spacing:0}
+  .track{height:clamp(32px,9svh,43px)}
+  #knot-marker{width:clamp(25px,7svh,33px);font-size:14px}
+  .arena{padding:clamp(9px,2.8svh,15px) clamp(9px,1.7vw,18px)}
+  .opponent-bar{gap:7px;padding-bottom:6px;margin-bottom:7px}
+  .op-title{flex-direction:column;gap:1px;align-items:flex-start}
+  .choose-rival{font-size:13px;min-height:21px}
+  .small-hand{flex:1;max-width:75%;justify-content:space-evenly;gap:4px}
+  .small-pick{flex-direction:column;gap:3px;font-size:12px;line-height:1.2}
+  .small-pick .tile{width:clamp(22px,6.5svh,32px);height:clamp(22px,6.5svh,32px)}
+  .small-pick .pull-preview{inset:0 0 auto;width:100%;height:clamp(22px,6.5svh,32px);font-size:12px}
+  .duel{gap:clamp(8px,2.3vw,28px)}
+  .axis{width:clamp(40px,7vw,93px);margin-top:19px}
+  .axis span{font-size:clamp(16px,2.4vw,25px)}
+  .side{gap:4px}
+  .side-label{font-size:12px;letter-spacing:.06em;gap:4px}
+  .slot{aspect-ratio:1/1.37}
+  .slot .spell-name{font-size:clamp(14px,14cqw,18px)}
+  .slot .spell-desc{font-size:clamp(10px,11cqw,13px)}
+  .slot .crest{width:18px}
+  .empty{font-size:12px}
+  .announce{margin-top:5px;padding:0;min-height:34px}
+  .announce i{display:none}
+  #result-banner{font:650 13px/1.3 var(--sans)}
+  .player-hand{min-width:0}
+  .hand-top{margin:0 0 clamp(8px,2.8svh,15px)}
+  .hand-top h2{font-size:16px}
+  .mine-title{gap:6px}
+  .energy{gap:4px;font-size:12px}
+  .gems{gap:4px}
+  .gems i{width:8px;height:8px}
+  .mana-count,.waiting{font-size:12px}
+  .waiting{padding-left:6px}
+  .hand-actions{gap:6px}
+  .hand-actions button{padding:3px 9px;font-size:13px;min-height:33px;gap:4px}
+  .hand{gap:clamp(6px,1.1vw,13px)}
+  .hand .card{aspect-ratio:1/1.58;min-height:111px}
+  .inscription{height:39%;gap:3px}
+  .hand .spell-name{font-size:clamp(15px,15cqw,22px)}
+  .hand .spell-desc{font-size:clamp(11px,11cqw,14px)}
+  .spell-name::before,.spell-name::after{width:10%}
+  .hand .crest{width:clamp(17px,21cqw,26px)}
+  .cost{padding:2px 5px;font-size:clamp(11px,11cqw,15px);gap:3px;border-radius:5px}
+  .chain-mark{top:55%;font-size:clamp(10px,10.5cqw,13px);padding:2px 6px}
+  .locked-note{font-size:11px;padding-inline:5px}
+  .footline{margin-top:9px;gap:6px;min-height:36px;font-size:12px}
+  .footline .brief{gap:4px}
+  .footline button{font-size:12px;gap:3px;min-height:32px}
+  .footline .icon{width:12px}
+  #tactics-game #end-overlay{width:min(90vw,500px)}
+  #end-overlay .outcome{padding:16px}
+  #end-overlay .outcome-sign{display:none}
+  #end-overlay .trail{max-height:64px}
+  #end-summary{margin:4px 0 9px}
+}
+@media (min-width:540px) and (max-width:795px) and (max-height:655px) and (orientation:landscape){
+  :root{--slot-w:clamp(62px,min(12vw,23.8svh),93px)}
+  .mana-caption,.side-label::before,.side-label::after,#turn-badge::before,#turn-badge::after{display:none}
+  .hand-top h2{font-size:14px}
+  .side-label{font-size:11.5px;letter-spacing:.04em}
+  .hand-actions button{padding-inline:7px;font-size:12px}
+  .energy{gap:3px}
+  .gems i{width:7px;height:7px}
+  .waiting,.mana-count{font-size:11px}
+  .hand .card .cost{font-size:10.5px}
+  .hand .card .spell-name{font-size:15px}
+  .hand .card .spell-desc{font-size:10.5px}
+  .hand .card{border-width:1.5px}
+  .hand .card::before{inset:2px}
+  .duel{gap:1.75vw}
+  .small-pick{font-size:11px;gap:2px}
+  .small-pick .tile,.small-pick .pull-preview{width:22px;height:22px}
+  .opponent-bar{gap:3px}
+  .choose-rival{font-size:12.5px;gap:1px}
+  .slot .card,.empty{--radius:8px}
+  .empty{font-size:11px}
+  .footline .icon,.hand-actions button .icon{display:none}
+  .footline{font-size:11.5px}
+  .hand .card .chain-mark{top:52%}
+  #result-banner{font-size:12px}
+}
+@media (min-width:540px) and (max-height:354px){
+  :root{--slot-w:clamp(60px,20svh,70px);--gap:5px}
+  .balance{padding-top:3px}
+  .track{height:29px}
+  .arena{padding:8px 10px}
+  .opponent-bar{margin-bottom:4px;padding-bottom:4px}
+  .announce{margin-top:4px;min-height:32px}
+  .side{gap:3px}
+  .small-pick .tile,.small-pick .pull-preview{width:20px;height:20px}
+  .small-pick{font-size:11px}
+  .slot .spell-name{font-size:13px}
+  .slot .spell-desc{font-size:9.5px}
+  .slot .inscription{height:45%;gap:1px}
+  .hand .card{aspect-ratio:1/1.4}
+  .slot .crest{width:16px}
+  .hand-actions button{padding-inline:5px}
+  .hand .card .cost i{display:none}
+  .card .spell-name{letter-spacing:.05em}
+  .hand .card .spell-name{font-size:14px}
+  .mine-title{gap:4px}
+  .announce #result-banner{font-size:11px}
+  .footline{margin-top:6px}
+  #end-overlay .trail{max-height:45px}
+  #end-overlay .outcome{padding:10px}
+}
+
   </style>
 </head>
 <body>
@@ -1073,6 +1226,7 @@ function reveal(slot,c){
   slot.innerHTML=`<div class="card reveal ${c.type}${c.link?' enhanced':''}" role="img" aria-label="${c.name}，${effect(c)}">${art(c)}</div>`+magicFx(c.type);
 }
 function advice(){
+  if(board.round===LAST&&canAnchor(board,1))return anchoring?'定錨後無法追上。再點一次取消定錨。':'最後一手要追回 '+(-board.pos)+' 格才能打平，定錨會輸。';
   if(anchoring)return '定錨已選，輸贏最多動 1 格。再點可取消。';
   if(board.round===LAST)return '本回合結束時，繩結在哪邊，哪邊就贏。';
   if(canAnchor(board,1))return '可選定錨，這一手雙方最多拉 1 格。';
@@ -1154,6 +1308,31 @@ function rules(){
   <p>每方每局可以定錨一次。落後至少 3 格時，先點「定錨」再出牌，這一手雙方最多只能拉 1 格，魔力和連招照算。落後 5 格仍可能輸。</p>
   <p class="rule-note">想知道出哪張最穩，先看「試算」。點對手名稱可改選五種對手，點「回顧」可重看每一手。</p>`;
 }
+// Derive one observation only from cards and energy that both players can see.
+function tableHint(us,them){
+  const ours=us.filter(c=>c.usable),theirs=them.filter(c=>c.usable);
+  const my=id=>ours.find(c=>c.id===id),op=id=>theirs.find(c=>c.id===id);
+  const guards=ours.filter(c=>c.role==='guard');
+  const fire=my(FIRE),mirror=my(MIRROR),storm=my(THUNDER);
+  if(anchoring&&board.round===LAST)return '這是最後一手。你落後至少 3 格，定錨後最多拉回 1 格，一定會輸。關閉試算後可以取消定錨。';
+  if(anchoring)return board.pos===-5?'這手最多動一格。再退一格仍會輸，定錨也會限制你的反攻。':'定錨也會限制你的反攻。趁這手回魔，或留到下一手再用？';
+  if(board.round===LAST){
+    const win=ours.filter(a=>theirs.every(e=>transition(board,a,e).pos>0&&(!canAnchor(board,-1)||transition(board,a,{...e,anchor:true}).pos>0)));
+    if(win.length)return '你有辦法守住勝局。找出整列都標「勝」的牌，即使對手定錨也能贏。';
+    return board.pos<0?'最後一手要拉回 '+(1-board.pos)+' 格才能獲勝。只拉平算和局。':board.pos>0?'你領先 '+board.pos+' 格。看標有「敗」的格子，找出哪些出法可能被逆轉。':'最後一手，繩結留在中間算平手。回魔和下一手連招已經沒有用處。';
+  }
+  if(board.e.rest===THUNDER&&guards.length)return '落雷正在對手的待補區。這手出'+guards.map(c=>c.name).join('或')+'都不會失分，但對手也可能趁這手準備連招。';
+  if(board.e.previous===WALL&&op(MIRROR)&&storm)return '對手剛出晶壁，這手能免費鏡返。落雷能破防，但要留意對手的進攻牌。';
+  if(fire?.link&&op(MIRROR))return '火球已強化。遇落雷能拉 4 格，遇鏡返會被反彈 5 格。表中已計入距離終點的格數。';
+  if(op(FIRE)?.link&&mirror)return '對手的火球亮起了，你能用鏡返反擊。先看對手有沒有落雷，免得反被破防。';
+  if(board.e.mana===0&&!op(MIRROR))return '對手沒有魔力，這手不能用火球和鏡返。看清楚剩下的牌，再決定要不要冒險。';
+  if(board.p.previous<0&&fire&&my(WIND))return '火球比風刃多 1 點拉力，卻要耗魔。先打風刃能回魔，還會讓下回合的火球升到 4 點。';
+  if(!op(MIRROR)&&my(WIND))return '對手這手不能用鏡返。趁機打風刃能回魔，也能強化下回合的火球。';
+  if(!storm&&op(WALL))return '你的落雷正在待補，對手出晶壁就不會失分。這手也可以為下一回合蓄魔。';
+  if(mirror&&op(THUNDER))return '鏡返能反彈進攻，卻擋不住落雷。這手用了鏡返，下一回合就得讓它休息。';
+  if(my(WALL))return '晶壁這手能回魔，下回合還能免費鏡返。對手也看得到這條連招。';
+  return '出過的牌會休息一回合。試想打完這手後，對方能放心出哪一張？';
+}
 function forecast(){
   const us=arranged.map(id=>spell(board.p,id)),them=hand(board.e);
   const tag=c=>`<span class="key-card ${c.usable?'':'blocked'}">${miniature(c)}${c.name}</span>`;
@@ -1171,6 +1350,7 @@ function forecast(){
   return `<p>左邊是你的牌，上方是對手的牌。正數往右拉，負數往左拉。灰線表示該牌缺魔。</p>
     <div class="forecast-note"><span>目前 ${signed(board.pos)} 格</span><span>第 ${board.round} / ${LAST} 回合</span></div>
     <table class="matrix" aria-label="從我方角度計算的繩結移動格數"><thead><tr><th>我方</th>${them.map(c=>'<th scope="col">'+tag(c)+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="board-read"><b>看牌</b>${tableHint(us,them)}</p>
     <p class="rule-note">${anchoring?'已計入我方定錨，這手最多移動 1 格。':canAnchor(board,-1)?'表內按對手未定錨計算。如果對手定錨，本回合最多移動 1 格。':canAnchor(board)?'尚未計入定錨。關閉後可先選定錨，再出牌。':'表格顯示所有可能結果，沒有透露對手蓋住的牌。'}</p>
     <div class="link-summary"><div><b>我方</b>　${linkFor(board.p)||'開局尚無連招'}</div><div><b>對手</b>　${linkFor(board.e)||'開局尚無連招'}</div></div>`;
 }
