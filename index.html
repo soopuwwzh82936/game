@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>木框天平：同時暗扣心理戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-parchment: #f4ecda;
+            --bg-card: #fffaf0;
+            --wood-dark: #4a3320;
+            --wood-mid: #7d5939;
+            --enemy-red: #b04136;
+            --player-green: #3c6e47;
+            --gold: #d9941a;
+        }
+        body {
+            font-family: 'Noto Serif TC', Georgia, serif;
+            background-color: var(--bg-parchment);
+            background-image: radial-gradient(circle at 50% 25%, #fcf7eb 0%, #e9d9bd 100%);
+            color: var(--wood-dark);
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .wood-panel {
+            background-color: var(--bg-card);
+            border: 2px solid var(--wood-mid);
+            box-shadow: 0 6px 16px rgba(74, 51, 32, 0.08);
+        }
+        .rope-track {
+            background: linear-gradient(90deg, #b04136 0%, #cf9081 26%, #e7d8be 50%, #92b699 74%, #3c6e47 100%);
+            border: 2.5px solid var(--wood-dark);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        .marker-node {
+            transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+            box-shadow: 0 4px 12px rgba(74, 51, 32, 0.38);
+        }
+        .play-card {
+            background-color: var(--bg-card);
+            border: 2.5px solid var(--wood-mid);
+            box-shadow: 0 5px 12px rgba(74, 51, 32, 0.12);
+            transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .play-card:hover:not(:disabled) {
+            transform: translateY(-7px);
+            border-color: var(--wood-dark);
+            box-shadow: 0 10px 20px rgba(74, 51, 32, 0.2);
+        }
+        .play-card:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .card-back {
+            background: repeating-linear-gradient(45deg, #6e4e31, #6e4e31 8px, #5c3f26 8px, #5c3f26 16px);
+            border: 2.5px solid var(--wood-dark);
+            color: #f4ecda;
+        }
+        @keyframes popReveal {
+            0% { transform: scale(0.8) rotateY(90deg); opacity: 0.4; }
+            100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+        }
+        .reveal-anim {
+            animation: popReveal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-5">
+
+    <div class="w-full max-w-2xl flex flex-col gap-3.5 sm:gap-4">
+
+        <!-- 頂部列 -->
+        <header class="flex items-center justify-between gap-2 pb-2 border-b-2 border-[#d7bfa0]">
+            <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-black tracking-wider">木框天平 <span class="text-xs font-bold text-[#7d5939]">同時暗扣版</span></h1>
+                <span id="score-badge" class="px-2.5 py-0.5 rounded-full bg-[#e8dac0] border border-[#c4a882] text-xs font-bold">
+                    勝 0 / 敗 0
+                </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="btn-sound" class="px-2.5 py-1.5 rounded-lg wood-panel text-xs font-bold cursor-pointer hover:bg-[#f5ebd6]">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="btn-restart" class="px-2.5 py-1.5 rounded-lg wood-panel text-xs font-bold cursor-pointer hover:bg-[#f5ebd6]">
+                    ↺ 重開
+                </button>
+                <button id="btn-rules" class="px-3 py-1.5 rounded-lg wood-panel text-xs font-bold cursor-pointer hover:bg-[#f5ebd6]">
+                    📜 規則
+                </button>
+            </div>
+        </header>
+
+        <!-- 規則面板（預設隱藏） -->
+        <section id="rules-panel" class="hidden wood-panel rounded-2xl p-4 text-xs sm:text-sm space-y-1.5 leading-relaxed">
+            <div class="font-black text-base">📜 同時暗扣規則（10 秒看懂）</div>
+            <p>1. <strong>目標：</strong>把麻繩結拉到最右邊 <strong class="text-[#3c6e47]">+6</strong> 獲勝；被拉到 <strong class="text-[#b04136]">-6</strong> 落敗。</p>
+            <p>2. <strong>盲出對決：</strong>每回合你選 1 張牌，敵方也會<strong>同時蓋 1 張牌</strong>，接著<strong>一起翻開結算</strong>！</p>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
+                <div class="p-2 rounded-lg bg-[#f5ebd6]">🌰 <strong>橡實(2/3)</strong>：往己方拉 2 或 3 格</div>
+                <div class="p-2 rounded-lg bg-[#f5ebd6]">🍃 <strong>葉子</strong>：若對手出橡實，反轉他的力道幫你拉！</div>
+                <div class="p-2 rounded-lg bg-[#f5ebd6]">🍄 <strong>毒菇</strong>：若對手出葉子/磐石，炸退他 3 格</div>
+                <div class="p-2 rounded-lg bg-[#f5ebd6]">🪨 <strong>磐石</strong>：完全擋下對手這回合的效果並 +1</div>
+            </div>
+        </section>
+
+        <!-- 拔河天平區 -->
+        <section class="wood-panel rounded-2xl p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs font-black">
+                <span class="text-[#b04136]">◀ -6 敵方勝</span>
+                <span id="turn-badge" class="px-2.5 py-0.5 rounded-full bg-[#4a3320] text-[#fffaf0]">第 1 回合</span>
+                <span class="text-[#3c6e47]">+6 我方勝 ▶</span>
+            </div>
+            <div class="relative h-10 flex items-center">
+                <div class="rope-track w-full h-4 rounded-full flex items-center justify-between px-2">
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1.5 h-3.5 bg-[#4a3320]/80 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                    <div class="w-1 h-2 bg-[#4a3320]/40 rounded-full"></div>
+                </div>
+                <div id="knot-marker" class="marker-node absolute -translate-x-1/2 w-10 h-10 rounded-full border-3 border-[#fffaf0] bg-[#4a3320] text-[#fffaf0] flex items-center justify-center font-black text-sm z-10" style="left: 50%;">
+                    0
+                </div>
+            </div>
+        </section>
+
+        <!-- 中央對決翻牌台 -->
+        <section class="wood-panel rounded-2xl p-4 flex flex-col items-center gap-3">
+            <div class="flex items-center justify-center gap-6 sm:gap-12 w-full">
+                <!-- 敵方出牌 -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="text-xs font-black text-[#b04136]">敵方出牌</span>
+                    <div id="slot-enemy" class="card-back w-24 h-32 rounded-2xl flex flex-col items-center justify-center text-center shadow-md">
+                        <span class="text-2xl">?</span>
+                        <span class="text-[11px] font-bold mt-1">蓋牌中</span>
+                    </div>
+                </div>
+
+                <div class="text-xl font-black text-[#9c7f5c]">VS</div>
+
+                <!-- 我方出牌 -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <span class="text-xs font-black text-[#3c6e47]">我方出牌</span>
+                    <div id="slot-player" class="w-24 h-32 rounded-2xl border-2 border-dashed border-[#b0936d] bg-[#f5ebd6]/50 flex flex-col items-center justify-center text-center text-[#9c7f5c]">
+                        <span class="text-xs font-bold">等待選牌</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-banner" class="w-full py-2 px-3 rounded-xl bg-[#f5ebd6] border border-[#d7bfa0] text-center text-xs sm:text-sm font-black text-[#4a3320] min-h-[38px] flex items-center justify-center">
+                請從下方選擇 1 張牌，與敵方同時翻開對決！
+            </div>
+        </section>
+
+        <!-- 玩家手牌區 -->
+        <section class="flex flex-col gap-2">
+            <div class="flex items-center justify-between px-1 text-xs font-bold text-[#7d5939]">
+                <span>你的手牌（每回合補滿 4 張）</span>
+                <span>克制：橡實 ＞ 毒菇 ＞ 葉子/磐石 ＞ 橡實</span>
+            </div>
+            <div id="hand-container" class="grid grid-cols-4 gap-2 sm:gap-3"></div>
+        </section>
+    </div>
+
+    <!-- 勝負彈窗 -->
+    <div id="end-overlay" class="hidden fixed inset-0 z-50 bg-[#2e1f14]/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="wood-panel rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div id="end-emoji" class="text-5xl mb-2">🏆</div>
+            <h2 id="end-title" class="text-2xl font-black mb-1">你贏了！</h2>
+            <p id="end-subtitle" class="text-sm font-bold text-[#7d5939] mb-5">成功將繩結拉到 +6！</p>
+            <button id="btn-play-again" class="w-full py-3 rounded-xl bg-[#3c6e47] hover:bg-[#315b3a] text-[#fffaf0] font-black text-base shadow-md cursor-pointer">
+                再玩一局
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function playSfx(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                if (type === 'flip') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'hit') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(60, now + 0.14);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now); osc.stop(now + 0.16);
+                } else if (type === 'win' || type === 'lose') {
+                    const notes = type === 'win' ? [523, 659, 784, 1046] : [300, 240, 180];
+                    notes.forEach((f, i) => {
+                        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(f, now + i * 0.09);
+                        g.gain.setValueAtTime(0.12, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+                        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.28);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        const CARDS = [
+            { type: 'acorn2',  icon: '🌰', name: '橡實 2',  power: 2, desc: '穩定拉動 +2' },
+            { type: 'acorn3',  icon: '🌰', name: '重橡實',  power: 3, desc: '強力拉動 +3' },
+            { type: 'leaf',    icon: '🍃', name: '葉子',    power: 1, desc: '反轉敵方橡實' },
+            { type: 'shroom',  icon: '🍄', name: '毒菇',    power: 3, desc: '炸退葉子/磐石' },
+            { type: 'boulder', icon: '🪨', name: '磐石',    power: 1, desc: '擋下橡實並 +1' }
+        ];
+
+        const MAX_POS = 6;
+        const state = {
+            pos: 0,
+            turn: 1,
+            wins: 0,
+            losses: 0,
+            busy: false,
+            hand: []
+        };
+
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const pickCard = () => ({ ...CARDS[Math.floor(Math.random() * CARDS.length)] });
+
+        function isAcorn(c) { return c.type === 'acorn2' || c.type === 'acorn3'; }
+
+        function renderCardSlot(el, card, ownerClass) {
+            el.className = `reveal-anim w-24 h-32 rounded-2xl border-2.5 bg-[#fffaf0] flex flex-col items-center justify-center p-2 shadow-md ${ownerClass}`;
+            el.innerHTML = `
+                <div class="text-3xl mb-1">${card.icon}</div>
+                <div class="text-xs font-black text-[#4a3320]">${card.name}</div>
+                <div class="text-[10px] font-bold text-[#7d5939] text-center mt-0.5">${card.desc}</div>
+            `;
+        }
+
+        function resetSlotBack() {
+            const eSlot = document.getElementById('slot-enemy');
+            eSlot.className = 'card-back w-24 h-32 rounded-2xl flex flex-col items-center justify-center text-center shadow-md';
+            eSlot.innerHTML = `<span class="text-2xl">?</span><span class="text-[11px] font-bold mt-1">蓋牌中</span>`;
+
+            const pSlot = document.getElementById('slot-player');
+            pSlot.className = 'w-24 h-32 rounded-2xl border-2 border-dashed border-[#b0936d] bg-[#f5ebd6]/50 flex flex-col items-center justify-center text-center text-[#9c7f5c]';
+            pSlot.innerHTML = `<span class="text-xs font-bold">等待選牌</span>`;
+        }
+
+        function resolveClash(p, e) {
+            // 回傳 { delta, msg }，正數代表往我方(+6)移動
+            if (isAcorn(p) && isAcorn(e)) {
+                const diff = p.power - e.power;
+                if (diff === 0) return { delta: 0, msg: `雙方都出橡實力道抵消！繩結不動。` };
+                return { delta: diff, msg: `橡實硬碰硬！${diff > 0 ? '你' : '敵方'}多拉動 ${Math.abs(diff)} 格！` };
+            }
+            if (p.type === 'leaf' && isAcorn(e)) {
+                return { delta: e.power + 1, msg: `🍃 你反轉了敵方的【${e.name}】，往右拉動 +${e.power + 1}！` };
+            }
+            if (e.type === 'leaf' && isAcorn(p)) {
+                return { delta: -(p.power + 1), msg: `🍃 敵方反轉了你的【${p.name}】，往左拉動 -${p.power + 1}！` };
+            }
+            if (p.type === 'shroom' && (e.type === 'leaf' || e.type === 'boulder')) {
+                return { delta: 3, msg: `🍄 毒菇克制【${e.name}】！敵方炸退 +3 格！` };
+            }
+            if (e.type === 'shroom' && (p.type === 'leaf' || p.type === 'boulder')) {
+                return { delta: -3, msg: `🍄 踩到敵方毒菇！你被炸退 -3 格！` };
+            }
+            if (p.type === 'shroom' && isAcorn(e)) {
+                return { delta: -e.power, msg: `🌰 敵方【${e.name}】直接碾壓毒菇，往左拉 -${e.power}！` };
+            }
+            if (e.type === 'shroom' && isAcorn(p)) {
+                return { delta: p.power, msg: `🌰 你的【${p.name}】直接碾壓毒菇，往右拉 +${p.power}！` };
+            }
+            if (p.type === 'boulder' && isAcorn(e)) {
+                return { delta: 1, msg: `🪨 磐石完美擋下敵方【${e.name}】，還順勢推進 +1！` };
+            }
+            if (e.type === 'boulder' && isAcorn(p)) {
+                return { delta: -1, msg: `🪨 敵方磐石擋下你的【${p.name}】，反推 -1！` };
+            }
+            return { delta: 0, msg: `雙方互相試探【${p.name} vs ${e.name}】，繩結原地不動！` };
+        }
+
+        function playTurn(idx) {
+            if (state.busy) return;
+            state.busy = true;
+            const pCard = state.hand[idx];
+            const eCard = pickCard();
+
+            // 補一張新牌
+            state.hand[idx] = pickCard();
+
+            // 先蓋出我方牌
+            renderCardSlot(document.getElementById('slot-player'), pCard, 'border-[#3c6e47]');
+            playSfx('flip');
+            renderHand();
+
+            setTimeout(() => {
+                // 同時揭曉敵方牌並結算
+                renderCardSlot(document.getElementById('slot-enemy'), eCard, 'border-[#b04136]');
+                const res = resolveClash(pCard, eCard);
+                state.pos = clamp(state.pos + res.delta, -MAX_POS, MAX_POS);
+                document.getElementById('result-banner').textContent = res.msg;
+                playSfx('hit');
+                renderStatus();
+
+                if (checkEnd()) return;
+
+                setTimeout(() => {
+                    state.turn += 1;
+                    state.busy = false;
+                    resetSlotBack();
+                    document.getElementById('result-banner').textContent = '請選擇下一回合要暗扣的牌！';
+                    renderStatus();
+                    renderHand();
+                }, 1350);
+            }, 420);
+        }
+
+        function checkEnd() {
+            if (state.pos >= MAX_POS) {
+                state.wins += 1;
+                playSfx('win');
+                showEnd(true, `在第 ${state.turn} 回合將繩結拉到 +6！`);
+                return true;
+            }
+            if (state.pos <= -MAX_POS) {
+                state.losses += 1;
+                playSfx('lose');
+                showEnd(false, `繩結被敵方拉到了 -6，再來一局！`);
+                return true;
+            }
+            return false;
+        }
+
+        function showEnd(isWin, subtitle) {
+            document.getElementById('end-emoji').textContent = isWin ? '🏆' : '🍂';
+            document.getElementById('end-title').textContent = isWin ? '你贏了！' : '惜敗了…';
+            document.getElementById('end-title').className = `text-2xl font-black mb-1 ${isWin ? 'text-[#3c6e47]' : 'text-[#b04136]'}`;
+            document.getElementById('end-subtitle').textContent = subtitle;
+            document.getElementById('end-overlay').classList.remove('hidden');
+            renderStatus();
+        }
+
+        function renderStatus() {
+            document.getElementById('score-badge').textContent = `勝 ${state.wins} / 敗 ${state.losses}`;
+            document.getElementById('turn-badge').textContent = `第 ${state.turn} 回合`;
+            const pct = ((state.pos + MAX_POS) / (MAX_POS * 2)) * 100;
+            const marker = document.getElementById('knot-marker');
+            marker.style.left = `${pct}%`;
+            marker.textContent = state.pos > 0 ? `+${state.pos}` : `${state.pos}`;
+            marker.style.backgroundColor = state.pos > 0 ? '#3c6e47' : state.pos < 0 ? '#b04136' : '#4a3320';
+        }
+
+        function renderHand() {
+            const box = document.getElementById('hand-container');
+            box.innerHTML = '';
+            state.hand.forEach((card, i) => {
+                const btn = document.createElement('button');
+                btn.disabled = state.busy;
+                btn.className = 'play-card rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1 cursor-pointer min-h-[120px]';
+                btn.innerHTML = `
+                    <div class="text-3xl">${card.icon}</div>
+                    <div class="text-xs sm:text-sm font-black text-[#4a3320]">${card.name}</div>
+                    <div class="text-[10px] font-bold text-[#7d5939] text-center leading-tight">${card.desc}</div>
+                `;
+                btn.addEventListener('click', () => playTurn(i));
+                box.appendChild(btn);
+            });
+        }
+
+        function resetGame() {
+            state.pos = 0;
+            state.turn = 1;
+            state.busy = false;
+            state.hand = [pickCard(), pickCard(), pickCard(), pickCard()];
+            document.getElementById('end-overlay').classList.add('hidden');
+            resetSlotBack();
+            document.getElementById('result-banner').textContent = '請從下方選擇 1 張牌，與敵方同時翻開對決！';
+            renderStatus();
+            renderHand();
+        }
+
+        document.getElementById('btn-rules').addEventListener('click', () => {
+            document.getElementById('rules-panel').classList.toggle('hidden');
+        });
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        });
+        document.getElementById('btn-restart').addEventListener('click', resetGame);
+        document.getElementById('btn-play-again').addEventListener('click', resetGame);
+
+        window.onload = resetGame;
+    </script>
+</body>
+</html>
