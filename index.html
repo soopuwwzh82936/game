@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eee0c8">
-  <title>木框天平：同時暗扣心理戰</title>
-  <meta name="description" content="選出一張魔法牌，與對手同時翻牌。用風刃、火球、鏡返、落雷和晶壁，先把繩結拉到自己這一端。">
+  <title>木框天平｜魔法對決</title>
+  <meta name="description" content="看對手的手牌與魔力，猜下一手。組合五種魔法，在十二回合內搶下繩結。">
   <link rel="preload" href="./spells-01.webp" as="image" type="image/webp">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23093a42'/%3E%3Cpath d='M20 2L23 16L38 20L23 24L20 38L17 24L2 20L17 16Z' fill='%23f7cd87'/%3E%3Ccircle cx='20' cy='20' r='12' stroke='%23e6be79' fill='none'/%3E%3C/svg%3E">
   <style>
@@ -375,9 +375,264 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
   .hand .card:enabled:hover,.hand .card:enabled:hover .art,.hand .card:focus-visible{transform:none}
 }
 
+/* Public hands, energy, pre-play tools */
+#tactics-game{display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0;font-family:var(--sans);color:var(--ink)}
+:root{--gap:clamp(8px,1.4vh,15px);--slot-w:clamp(88px,13.4vh,134px)}
+body{padding-block:clamp(9px,1.9vh,21px)}
+.game{width:min(100%,clamp(610px,94svh,820px))}
+body:has(dialog[open]){overflow:auto}
+.topbar button,.hand-top button,.opponent-bar button,.footline button,.end-actions button{touch-action:manipulation}
+.score{border-radius:0;box-shadow:none;background:none}
+.score:hover{text-decoration:underline;text-underline-offset:4px}
+.balance{padding-top:8px}
+.track{height:clamp(40px,6vh,53px)}
+#knot-marker{width:clamp(30px,4.55vh,38px)}
+.edge{position:absolute;top:50%;width:8px;height:8px;background:#76532c;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1px #ffebb4;border-radius:1px}
+.left-edge{left:25%}.right-edge{left:75%}
+.edge.lit{background:#ffe7a7;box-shadow:0 0 0 2px #2c785f,0 0 0 5px #ffe8959e}
+.arena{padding:clamp(10px,1.6vh,15px) clamp(15px,3vw,27px) clamp(10px,1.55vh,16px)}
+.opponent-bar,.op-title,.small-hand,.small-pick,.mine-title,.hand-actions,.hand-actions button,.energy,.choose-rival,.footline,.brief,.footline button,.gems,.cost,.collection,.collection strong,.profile-title,.end-actions,.hintline,.forecast-note{display:flex;align-items:center}
+.opponent-bar,.footline,.collection,.profile-title,.hintline,.forecast-note{justify-content:space-between}
+.opponent-bar{padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid #efd39436;gap:8px}
+.op-title,.mine-title,.hand-actions{gap:10px}
+.choose-rival{color:#ffe9ba;font-size:14px;font-weight:700;gap:3px;min-height:29px}
+.choose-rival .icon{width:14px}
+.small-hand{gap:clamp(9px,1.75vw,19px)}
+.small-pick{font-size:14px;font-weight:600;gap:5px;color:#fff0d4;white-space:nowrap;position:relative}
+.tile.texture{width:26px;height:26px;border-radius:6px;box-shadow:0 0 0 1px #e2ba7da6;display:block;flex:none}
+.small-pick.combo{color:#ffe297}
+.small-pick.combo .tile{box-shadow:0 0 0 1.5px #fed489,0 0 9px #fbc25361}
+.small-pick.combo::before{content:"✦";position:absolute;top:-6px;left:-6px;font-size:12px;text-shadow:0 1px 3px #100e08}
+.blocked{opacity:.55;text-decoration:line-through}
+.blocked .tile{filter:grayscale(1)}
+.pull-preview{display:none;align-items:center;justify-content:center;position:absolute;inset:-1px auto -1px -1px;border-radius:6px;background:#f7ecd2;font:750 14px var(--sans);width:28px}
+.preview-on .small-pick:not(.blocked) .pull-preview{display:flex}
+.pull-preview[data-sign="0"]{color:#72502b}
+.energy{gap:6px;font-size:13px;font-weight:650;line-height:1.3;color:#275f68;white-space:nowrap}
+.other-energy{color:#c0ebe7}
+.gems{gap:5px;margin:0 2px}
+.gems i,.cost i{display:block;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;border:1px solid currentColor;opacity:.55}
+.gems .full,.cost i{opacity:1;background:linear-gradient(130deg,#c8fffe 10%,#50bcc6 43%,#28747c 91%);border-color:#2c646a}
+.other-energy .gems .full,.cost i{border-color:#93eee3}
+.mana-count{font:700 13px/1.3 var(--sans)}
+.mine-title h2{white-space:nowrap}
+.waiting{color:#755631;font-size:13px;font-weight:550;border-left:1px solid #bba17b;padding-left:10px;white-space:nowrap}
+.hand-top{margin:1px 1px clamp(7px,1.1vh,12px)}
+.hand-actions button,.footline button,.end-actions button{color:#634528;gap:5px;white-space:nowrap;font-size:13px;font-weight:700;justify-content:center;line-height:1.35}
+.hand-actions button,.end-actions button{min-height:32px;padding:4px 11px;border-radius:9px;border:1px solid #ae8a5a;background:#fffaedbd;box-shadow:0 1px 1px #623b1729}
+.hand-actions button:disabled{opacity:.62;background:#efe3cc;box-shadow:none}
+#anchor[aria-pressed="true"]{color:#fff7dd;border-color:#215752;background:#145557}
+#anchor:enabled:not([aria-pressed="true"]){color:#205346;background:#e0f0e0;border-color:#60917b}
+.hand-actions button:hover:enabled,.end-actions button:hover{box-shadow:0 1px 5px #7044104d}
+.cost{position:absolute;top:6%;right:6%;border-radius:7px;gap:5px;font:750 clamp(12px,9.5cqw,16px)/1.2 var(--sans);background:#071a20e6;padding:3px 7px 3px 5px;border:1px solid #8bddccbf;color:#a3f9db;text-shadow:0 1px 1px #0005}
+.cost i{width:.48em;height:.48em;border-radius:.5px}
+.cost.debit{color:#ffe0a3;border-color:#f3bb79cc}
+.cost.debit i{background:#f3bd74;border-color:#ffe2ab}
+.card.enhanced{border-color:#ffcf73;box-shadow:0 0 0 1.5px #9c590c,0 3px 0 #764513,0 6px 14px -3px #bf6b137a}
+.card.enhanced::before{border-color:#ffdf9dbf}
+.chain-mark,.locked-note{position:absolute;display:block;left:50%;transform:translate(-50%,-50%);padding:2px 9px;white-space:nowrap;font:700 clamp(11px,8cqw,13px)/1.3 var(--sans);border-radius:5px;top:61%;color:#452807;background:linear-gradient(100deg,#edb95f,#ffedaf,#f5be66);box-shadow:0 1px 4px #3017009c}
+.locked-note{top:45%;background:#181b20da;border:1px solid #f8d7a688;color:white}
+.hand .card.locked:disabled{filter:saturate(.4)}
+.card.locked .art{filter:brightness(.56)}
+.footline{min-height:30px;margin-top:8px;gap:8px;font:550 13px/1.42 var(--sans);color:#63492a}
+.footline .brief{gap:6px}
+.brief .icon{width:13px;color:#996725}
+.footline button{min-height:28px;flex:none}
+.footline button:disabled{opacity:.56}
+.footline button:enabled:hover{text-decoration:underline}
+#result-banner{font-size:clamp(14px,1.82vh,16px);line-height:1.42}
+.announce{margin-top:9px}
+.side{gap:5px}
+.side-label{font-size:13px}
+.slot .spell-name{font-size:clamp(15px,15cqw,20px)}
+.slot .spell-desc{font-size:clamp(11px,11cqw,13px)}
+.slot .crest{width:21px}
+.axis{margin-top:22px}
+#tactics-game button:focus-visible{outline-offset:3px}
+#tactics-game .choose-rival:focus-visible{outline-color:#f1d18c}
+/* A single sheet for optional detail. */
+#tactics-game dialog{margin:auto;overscroll-behavior:contain;max-width:min(94vw,510px);max-height:min(92svh,780px);font-family:var(--sans);line-height:1.55}
+#tactics-game dialog:not([open]){display:none}
+#panel .rules{padding-top:0}
+#panel .rules-head{position:sticky;top:0;z-index:5;background:linear-gradient(#fff8e9 85%,#fff8e900);padding-top:14px;padding-bottom:12px;margin-bottom:0}
+#panel h3{font:900 16px/1.5 var(--serif);margin:14px 0 4px}
+#panel .rule-note{margin-top:10px}
+.chain-list,.link-summary{background:#f0e4ca;border-radius:9px;padding:8px 12px;margin-top:10px;color:#583b1e;font-size:13px}
+.chain-list div{display:flex;justify-content:space-between;gap:6px;line-height:1.95}
+.chain-list b{font-weight:650}
+.link-summary{line-height:1.8}
+.forecast-note{margin:14px 0 7px;color:#714b27;font-weight:650;font-size:13px}
+.matrix{table-layout:fixed;width:100%;border-spacing:4px;font-size:14px;text-align:center}
+.matrix th,.matrix td{border-radius:7px;padding:4px 0;vertical-align:middle;text-align:center}
+.matrix th{background:#f2e6ce;font-size:13px;line-height:1.3;white-space:nowrap}
+.matrix td{background:#e9e2d1;font-weight:750;color:#684b27}
+.matrix small{display:block;font-size:11px}
+.matrix td[data-sign="1"]{background:#d3ead9}
+.matrix td[data-sign="-1"]{background:#f5d9c7}
+.matrix .forbidden{opacity:.48}
+[data-sign="1"]{color:#165843!important}
+[data-sign="-1"]{color:#943628!important}
+.key-card{display:flex;align-items:center;flex-direction:column;gap:4px}
+.key-card .tile{width:29px;height:29px}
+.collection{font-size:13px;color:#73532c;margin:5px 0 10px;gap:6px;flex-wrap:wrap}
+.collection strong{gap:5px}
+.profiles{display:grid;gap:8px}
+.profile{border:1px solid #cdb68d;padding:11px;background:#fff8e8;display:grid;grid-template-columns:40px minmax(0,1fr);gap:11px;align-items:center;text-align:left;border-radius:10px;width:100%}
+.profile.selected{border-color:#367267;box-shadow:inset 0 0 0 1px #367267;background:#eef2e4}
+.profile:hover{border-color:#916022}
+.profile-title b{font:900 16px/1.4 var(--serif)}
+.profile-title small{font-size:12px;color:#6d5232}
+.profile-copy{font-size:13px;line-height:1.5;display:block;margin-top:3px}
+.emblem{width:38px;aspect-ratio:1;display:grid;place-items:center;color:#684823;background:#f1dfbf;border-radius:50%;border:1px solid #bd9e68}
+.emblem .icon{width:21px;height:21px}
+.emblem.awarded{background:#143e44;color:#f8db97;box-shadow:0 0 0 2px #e1bc72}
+.emblem.awarded .icon{fill:currentColor}
+.hintline{font-size:13px;margin-bottom:6px}
+.trail{display:block;width:100%;color:#7b5e37}
+.trailbox{padding:6px 10px;border-radius:10px;background:#f3e6c9}
+.log-list details{border-bottom:1px solid #ddc7a2;padding:0 0 3px}
+.log-list summary{display:grid;grid-template-columns:22px 1fr 1fr 54px;align-items:center;min-height:42px;gap:4px;cursor:pointer;list-style:none;font-size:13px}
+.log-list summary::-webkit-details-marker{display:none}
+.log-list summary span:first-child{color:#74552a;font-weight:700}
+.log-list summary b{text-align:right}
+.log-list details[open] summary{font-weight:750}
+.log-list details p{font-size:13px}
+.alternatives{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 9px}
+.alternatives span{font-size:12px;background:#eadcbe;padding:4px 6px;border-radius:6px}
+.alternatives .actual{background:#194748;color:#fff4dc}
+#end-overlay{width:min(90vw,368px)}
+#end-overlay .outcome{padding:23px}
+#end-overlay .outcome-sign{width:45px;height:45px;margin-bottom:11px}
+#end-overlay .outcome p{margin:5px 0 7px}
+#end-summary{font-size:14px;color:#714a26;margin:8px 0 14px}
+.end-actions{gap:8px;margin-top:11px}
+.end-actions button{flex:1;min-height:38px}
+@media(min-width:701px) and (max-height:700px){
+  .game{width:min(100%,605px)}
+  :root{--gap:8px;--slot-w:86px}
+  .arena{padding-block:11px}
+  .opponent-bar{padding-bottom:4px;margin-bottom:5px}
+  .track{height:39px}
+  .hand-top{margin-bottom:6px}
+  .announce{min-height:21px;margin-top:6px}
+  .footline{margin-top:6px}
+}
+@media(max-width:700px){
+  :root{--slot-w:clamp(82px,24vw,123px);--gap:12px}
+  .arena{padding:12px 14px 10px}
+  .small-hand{gap:12px}
+  .small-pick{font-size:12px;gap:3px}
+  .small-pick .tile{width:21px;height:21px}
+  .pull-preview{width:23px;font-size:12px}
+  .op-title,.mine-title{gap:7px}
+  .energy{gap:4px;font-size:12px}
+  .mana-count{font-size:12px}
+  .gems{gap:4px}
+  .gems i{height:8px;width:8px}
+  .waiting{font-size:12px;padding-left:7px}
+  .hand-top h2{font-size:16px}
+  .hand-actions{gap:7px}
+  .hand-actions button{padding-inline:9px}
+  .announce{min-height:24px;margin-top:9px}
+  .hand .card.enhanced .spell-name{color:#ffdb87}
+}
+@media(max-width:540px){
+  :root{--gap:clamp(8px,1.6svh,15px);--slot-w:clamp(80px,min(25.5vw,13svh),120px)}
+  .arena{padding:11px 12px}
+  .op-title{flex-direction:column;gap:1px;align-items:flex-start}
+  .choose-rival{font-size:13px;min-height:22px}
+  .opponent-bar{margin-bottom:8px;padding-bottom:6px;gap:6px}
+  .small-hand{flex:1;max-width:74%;gap:4px;justify-content:space-evenly}
+  .small-pick{flex-direction:column;gap:2px;font-size:11.5px;line-height:1.25}
+  .small-pick .tile{width:27px;height:27px}
+  .small-pick .pull-preview{inset:0 0 auto;width:100%;height:27px}
+  .other-energy .mana-caption{display:none}
+  .energy{font-size:12px}
+  .gems i{height:7px;width:7px}
+  .mana-count{font-size:11px}
+  .mine-title{gap:6px}
+  .mine-title h2{font-size:15px}
+  .mine-title .mana-caption{display:none}
+  .waiting{font-size:12px}
+  .hand-actions{gap:5px}
+  .hand-actions button{padding:4px 8px;font-size:12.5px;gap:4px;min-height:33px}
+  .hand-actions button .icon{width:14px}
+  .hand-top{margin:0 0 8px}
+  .footline{margin-top:10px;gap:6px;min-height:34px;font-size:12px}
+  .footline button{font-size:12px;gap:3px;min-height:32px}
+  .brief .icon{width:11px}
+  .footline .brief{gap:4px}
+  .cost{font-size:11px;padding:2px 4px;gap:3px;border-radius:5px}
+  .cost i{width:5px;height:5px;border-radius:1px}
+  .chain-mark{top:56%;font-size:10px;letter-spacing:.08em;line-height:1.12;padding:2px 5px}
+  .locked-note{font-size:10px;padding-inline:4px}
+  .side-label{font-size:12px}
+  .side{gap:5px}
+  .announce{min-height:33px;margin-top:6px}
+  #result-banner{font-size:13px;line-height:1.3}
+  .track{height:43px}
+  .slot .spell-desc{font-size:11px}
+  .slot .spell-name{font-size:16px}
+  .slot .crest{width:18px}
+  .profile{padding:9px;grid-template-columns:30px 1fr}
+  .emblem{width:30px}
+  .emblem .icon{width:17px}
+  .profile-title b{font-size:14px}
+  .profile-title small{font-size:11px}
+}
+@media(max-width:375px){
+  .mine-title{gap:5px}
+  .hand-actions button{padding-inline:7px}
+  .hand-actions .icon,.brief .icon,.footline button .icon{display:none}
+  .waiting{font-size:11px;padding-left:5px}
+  .small-hand{max-width:73%}
+  .choose-rival{font-size:12.5px}
+  #result-banner{font-size:12px}
+  .footline{font-size:11.5px}
+  .hand .card .crest{width:17px}
+  .hand .card .cost{font-size:10.5px}
+  .chain-mark{top:54%}
+  .profile{grid-template-columns:1fr}
+  .emblem{display:none}
+  .profile .awarded+span b::before{content:'★ '}
+  .log-list summary{font-size:12px;grid-template-columns:17px 1fr 1fr 46px}
+  .matrix th{font-size:12px}
+  .matrix td{font-size:13px}
+  .link-summary,.chain-list{padding:7px;font-size:12px}
+}
+@media(max-width:540px) and (max-height:681px){
+  body{padding-block:7px 10px}
+  :root{--gap:8px;--slot-w:clamp(75px,12.75svh,86px)}
+  .balance{padding-top:5px}
+  .track{height:36px}
+  #knot-marker{width:28px;font-size:14px}
+  .arena{padding:10px 11px 8px}
+  .slot{aspect-ratio:1/1.42}
+  .duel{gap:6vw}
+  .opponent-bar{margin-bottom:4px;padding-bottom:4px}
+  .side{gap:4px}
+  .announce{margin-top:5px;min-height:31px}
+  .hand-top{margin-bottom:6px}
+  .hand .card{aspect-ratio:1/1.46;min-height:108px}
+  .footline{margin-top:6px;min-height:34px}
+  .hand .spell-name{font-size:15px}
+  .slot .spell-name{font-size:14px}
+  .slot .spell-desc{font-size:10px}
+  .hand .chain-mark{top:53%}
+  .empty{font-size:11px}
+}
+@media(max-width:335px){
+  .hand-actions button{padding-inline:5px;font-size:12px}
+  .cost i{display:none}
+  .hand .spell-desc{font-size:10px}
+  .hand .chain-mark{top:50%}
+  .mine-title h2{font-size:14px}
+  .op-title .mana-count{font-size:10.5px}
+}
   </style>
 </head>
 <body>
+<div id="tactics-game">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <symbol id="i-scale" viewBox="0 0 40 40">
@@ -395,6 +650,12 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 1 2.3 8.7L23 12l-8.7 2.3L12 23l-2.3-8.7L1 12l8.7-2.3Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M15 7l5 5-5 5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1l3.1 7 7.4 1-5.6 5.3 1.6 7.6-6.5-3.6-6.5 3.6 1.5-7.6L1.5 9 9 8Z"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 11h8M2 14q1 7 10 7t10-7M2 14l4 1m12 0 4-1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6v5h5m-5 0a8.4 8.4 0 1 1 1 5m7-9v5l4 2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
 <main class="game">
@@ -402,12 +663,12 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
     <div class="title-wrap">
       <svg class="icon brand" aria-hidden="true"><use href="#i-scale"/></svg>
       <h1>木框天平</h1>
-      <span class="score" id="score-badge">勝 0 / 敗 0</span>
+      <button type="button" class="score" id="score-badge" aria-haspopup="dialog" title="查看對戰紀錄與對手">勝 0 / 敗 0</button>
     </div>
     <div class="controls">
       <button id="btn-sound" type="button" aria-label="音效" aria-pressed="true" title="關閉音效"><svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg></button>
       <button id="btn-restart" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>重開</button>
-      <button id="btn-rules" type="button" aria-haspopup="dialog" aria-controls="rules-panel"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>規則</button>
+      <button id="btn-rules" type="button" aria-haspopup="dialog" aria-controls="panel"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>規則</button>
     </div>
   </header>
 
@@ -418,16 +679,23 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
         <span id="turn-badge">第 1 回合</span>
         <span class="player"><b>我方勝</b> +6</span>
       </div>
-      <div class="track">
+      <div class="track"><span class="edge left-edge" id="left-edge" aria-hidden="true"></span><span class="edge right-edge" id="right-edge" aria-hidden="true"></span>
         <div class="rope-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <output id="knot-marker" aria-label="繩結位置" aria-live="off">0</output>
       </div>
     </div>
     <div class="arena">
       <div class="sky" aria-hidden="true"></div>
+      <div class="opponent-bar">
+        <div class="op-title">
+          <button type="button" class="choose-rival" id="rival-btn" aria-haspopup="dialog" title="切換對手"><span id="rival-name">均衡型</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <span class="energy other-energy" id="their-mana"></span>
+        </div>
+        <div id="their-hand" class="small-hand" aria-label="對手手牌"></div>
+      </div>
       <div class="duel">
         <div class="side">
-          <span class="side-label foe">對手出牌</span>
+          <span class="side-label foe" id="their-title">對手已蓋牌</span>
           <div class="slot" id="slot-enemy"></div>
         </div>
         <div class="axis" aria-hidden="true">
@@ -441,91 +709,236 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
           <span>VS</span>
         </div>
         <div class="side">
-          <span class="side-label mine">我方出牌</span>
+          <span class="side-label mine" id="our-title">我方出牌</span>
           <div class="slot" id="slot-player"></div>
         </div>
       </div>
-      <div class="announce"><i aria-hidden="true"></i><p id="result-banner" role="status" aria-atomic="true">選一張魔法牌，與對手同時翻牌。</p><i aria-hidden="true"></i></div>
+      <div class="announce"><i aria-hidden="true"></i><p id="result-banner" role="status" aria-atomic="true">選一張牌，雙方同時翻開。</p><i aria-hidden="true"></i></div>
     </div>
   </section>
 
   <section class="player-hand" aria-labelledby="hand-title">
     <div class="hand-top">
-      <h2 id="hand-title"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>你的手牌</h2>
-      <div class="legend" aria-label="進攻剋破防，破防剋防禦，防禦剋進攻">
-        <span><svg class="icon"><use href="#i-attack"/></svg>進攻</span><svg class="icon arrow"><use href="#i-arrow"/></svg>
-        <span><svg class="icon"><use href="#i-break"/></svg>破防</span><svg class="icon arrow"><use href="#i-arrow"/></svg>
-        <span><svg class="icon"><use href="#i-guard"/></svg>防禦</span><svg class="icon arrow"><use href="#i-arrow"/></svg>
-        <span><svg class="icon"><use href="#i-attack"/></svg>進攻</span>
+      <div class="mine-title">
+        <h2 id="hand-title">我方</h2>
+        <span class="energy" id="our-mana"></span>
+        <span class="waiting" id="waiting"></span>
+      </div>
+      <div class="hand-actions">
+        <button id="anchor" type="button" aria-pressed="false" aria-describedby="advice">
+          <svg class="icon" aria-hidden="true"><use href="#i-anchor"/></svg><span>定錨</span>
+        </button>
+        <button id="forecast" type="button" aria-haspopup="dialog" title="查看四張手牌的所有可能結果">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>試算
+        </button>
       </div>
     </div>
     <div class="hand" id="hand-container"></div>
+    <div class="footline">
+      <div class="brief"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span id="advice"></span></div>
+      <button type="button" id="log-btn" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>回顧</button>
+    </div>
   </section>
-  <noscript>請開啟瀏覽器的 JavaScript 功能來玩木框天平。</noscript>
+  <noscript>請開啟 JavaScript 遊玩木框天平。</noscript>
 </main>
 
-<dialog id="rules-panel" aria-labelledby="rules-title">
+<dialog id="panel" aria-labelledby="panel-title">
   <div class="rules">
     <div class="rules-head">
-      <h2 id="rules-title">同時暗扣規則</h2>
-      <button class="close-button" id="close-rules" type="button" aria-label="關閉規則" autofocus><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
+      <h2 id="panel-title"></h2>
+      <button class="close-button" id="dismiss" type="button" aria-label="關閉視窗" autofocus><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
     </div>
-    <p>從四張手牌中選一張，和對手同時翻牌。先把繩結拉到右端 <b class="player">+6</b> 就贏，對手拉到左端 <b class="enemy">−6</b> 就輸。每回合補滿四張。</p>
-    <div id="spell-guide"></div>
-    <p class="rule-note">雙方都用進攻牌時，拉力較大的一方前進差額。兩張相同的牌或兩張防禦牌相遇，繩結不動。</p>
+    <div id="panel-content"></div>
   </div>
 </dialog>
-
 <dialog id="end-overlay" aria-labelledby="end-title" aria-describedby="end-subtitle">
   <div class="outcome">
     <div class="outcome-sign" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></div>
     <h2 id="end-title"></h2>
     <p id="end-subtitle"></p>
+    <div id="end-trail"></div>
+    <div id="end-summary"></div>
     <button id="btn-play-again" type="button" autofocus>再玩一局</button>
+    <div class="end-actions">
+      <button id="review" type="button">回顧對局</button>
+      <button id="change" type="button">更換對手</button>
+    </div>
   </div>
 </dialog>
-
+</div>
 <script>
+(function(){
 'use strict';
-
-// CARD DATA. The hand, the duel and the rulebook share the same spell definitions.
-const CARDS = [
-  {type:'wind',    role:'attack', name:'風刃', power:2, desc:'拉動 2 格',  rule:'遇到落雷，往自己這邊拉 2 格。'},
-  {type:'fire',    role:'attack', name:'火球', power:3, desc:'拉動 3 格',  rule:'遇到落雷，往自己這邊拉 3 格。'},
-  {type:'mirror',  role:'guard',  name:'鏡返', power:1, desc:'反彈再 +1', rule:'反彈風刃或火球的拉力，再多拉 1 格。'},
-  {type:'thunder', role:'break',  name:'落雷', power:3, desc:'破防 +3',   rule:'擊破鏡返或晶壁，往自己這邊拉 3 格。'},
-  {type:'crystal', role:'guard',  name:'晶壁', power:1, desc:'格擋再 +1', rule:'擋下風刃或火球，再往自己這邊拉 1 格。'}
-];
-const ROLES = {attack:'進攻', guard:'防禦', break:'破防'};
-const MAX_POS = 6;
-const state = {pos:0, turn:1, wins:0, losses:0, busy:false, hand:[]};
-const pickCard = () => CARDS[Math.floor(Math.random()*CARDS.length)];
-const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
-
-// Positive pull moves the knot to the right. Only the winning card determines the advantage.
-function resolveClash(p,e) {
-  const result = (delta,reason) => ({
-    delta, msg: reason + '，' + (delta>0?'我方':'對手') + '拉動 ' + Math.abs(delta) + ' 格。'
-  });
-  if (p.type === e.type) return {delta:0,msg:'雙方都用了' + p.name + '，繩結不動。'};
-  if (p.role === 'attack' && e.role === 'attack') {
-    return result(p.power-e.power,'火球比風刃多 1 點拉力');
-  }
-  if (p.role === 'guard' && e.role === 'guard') {
-    return {delta:0,msg:'雙方都選擇防禦，繩結不動。'};
-  }
-  const beats = {attack:'break',break:'guard',guard:'attack'};
-  const direction = beats[p.role] === e.role ? 1 : -1;
-  const [winner,loser] = direction > 0 ? [p,e] : [e,p];
-  if (winner.type === 'mirror') {
-    return result(direction*(loser.power+winner.power),'鏡返反彈了' + loser.name);
-  }
-  if (winner.type === 'crystal') return result(direction*winner.power,'晶壁擋下了' + loser.name);
-  if (winner.type === 'thunder') return result(direction*winner.power,'落雷擊破了' + loser.name);
-  return result(direction*winner.power,winner.name + '壓過落雷');
+// One rule set for the duel, prediction grid, review and all five AI profiles.
+// The first side is always positive. No hidden state is consulted here.
+const WIND=0,FIRE=1,MIRROR=2,THUNDER=3,WALL=4;
+const FIELDS=['wind','fire','mirror','thunder','crystal'];
+const NAMES=['風刃','火球','鏡返','落雷','晶壁'];
+const ROLES=['attack','attack','guard','break','guard'];
+const GROUP={attack:'進攻',guard:'防禦',break:'破防'};
+const ORDER=[WIND,FIRE,THUNDER,WALL,MIRROR];
+const FOLLOW=[FIRE,WALL,THUNDER,WIND,MIRROR];
+const CHAINS=['拉力升至 4','擋下進攻多回 1 魔','破防回 1 魔','拉力升至 3','不耗魔力'];
+const LIMIT=6,CAP=3,LAST=12;
+const cut=(x,a,b)=>Math.max(a,Math.min(b,x));
+const signed=x=>x>0?'+'+x:x<0?'−'+Math.abs(x):'0';
+const tuning={start:1,fire:1,mirror:2,mirrorExtra:1,fireBoost:1,windBoost:1,wall:1,thunder:3,anchor:true};
+const profile=(rest,mana=tuning.start,spent=false,previous=-1)=>({rest,mana,spent,previous});
+const gameStart=(rest=MIRROR)=>({pos:0,round:1,p:profile(rest),e:profile(rest),over:false});
+function canAnchor(b,side=1){
+  return tuning.anchor&&!b.over&&(side>0?b.pos<=-3&&!b.p.spent:b.pos>=3&&!b.e.spent);
 }
-
-
+function spell(s,id){
+  const link=FOLLOW[s.previous]===id;
+  const cost=id===FIRE?tuning.fire:id===MIRROR&&!link?tuning.mirror:0;
+  const gain=id===WIND||id===WALL?1:0;
+  const power=id===WIND?2+(link?tuning.windBoost:0):id===FIRE?3+(link?tuning.fireBoost:0):id===THUNDER?tuning.thunder:id===WALL?tuning.wall:tuning.mirrorExtra;
+  return {id,type:FIELDS[id],name:NAMES[id],role:ROLES[id],link,cost,gain,power,usable:s.rest!==id&&s.mana>=cost};
+}
+function hand(s){return ORDER.filter(id=>id!==s.rest).map(id=>spell(s,id))}
+function moves(b,side=1){
+  const choices=hand(side>0?b.p:b.e).filter(c=>c.usable).map(c=>({...c,anchor:false}));
+  return canAnchor(b,side)?choices.concat(choices.map(c=>({...c,anchor:true}))):choices;
+}
+function force(a,b){
+  if(a.role==='attack'&&b.role==='attack')return a.power-b.power;
+  if(a.role===b.role)return 0;
+  if(a.role==='attack')return b.role==='break'?a.power:-(b.id===WALL?b.power:a.power+b.power);
+  if(b.role==='attack')return a.role==='break'?-b.power:(a.id===WALL?a.power:b.power+a.power);
+  return a.role==='break'?a.power:-b.power;
+}
+function evolve(s,a,won){
+  const bonus=won&&a.link&&(a.id===WALL||a.id===THUNDER)?1:0;
+  return profile(a.id,cut(s.mana-a.cost+a.gain+bonus,0,CAP),s.spent||a.anchor,a.id);
+}
+function transition(b,p,e){
+  const raw=force(p,e),pull=p.anchor||e.anchor?cut(raw,-1,1):raw;
+  const pos=cut(b.pos+pull,-LIMIT,LIMIT);
+  return {pos,round:b.round+1,p:evolve(b.p,p,raw>0),e:evolve(b.e,e,raw<0),over:Math.abs(pos)===LIMIT||b.round>=LAST};
+}
+function flipSide(b){return {pos:-b.pos,round:b.round,p:b.e,e:b.p,over:b.over}}
+function reason(p,e){
+  const raw=force(p,e);
+  if(!raw){
+    if(p.id===e.id)return '雙方都出'+p.name;
+    return p.role==='guard'?'雙方都防禦':'雙方拉力相同';
+  }
+  const w=raw>0?p:e,l=raw>0?e:p;
+  if(w.id===MIRROR)return '鏡返反彈'+l.name;
+  if(w.id===WALL)return '晶壁擋下'+l.name;
+  if(w.id===THUNDER)return '落雷擊破'+l.name;
+  if(l.id===w.id)return '連招強化'+w.name;
+  return w.name+(l.role==='attack'?'拉力更強':'壓過落雷');
+}
+function describe(before,after,p,e){
+  const why=reason(p,e),raw=force(p,e);
+  const anchor=p.anchor?'我方定錨':e.anchor?'對手定錨':'';
+  const diff=after.pos-before.pos;
+  const tail=diff?(diff>0?'我方':'對手')+'拉了 '+Math.abs(diff)+' 格':'繩結不動';
+  return (anchor&&Math.abs(raw)>1?anchor+'限制拉力':why)+'，'+tail+'。';
+}
+// A choice is sealed before the player can interact. The opponent only sees the
+// public board and resolved rounds. Previewing cards never invokes this function.
+const RIVALS=[
+  {id:'rush',title:'進攻型',icon:'attack',text:'喜歡先出風刃，再接火球。看準時機反彈。'},
+  {id:'guard',title:'防守型',icon:'guard',text:'習慣用晶壁蓄魔，接著找機會鏡返。落雷可以破防。'},
+  {id:'balanced',title:'均衡型',icon:'scale',text:'兼顧拉力、魔力和失守風險，偶爾會冒險。'},
+  {id:'reader',title:'觀察型',icon:'eye',text:'記住你最近的出牌和接招習慣。連招也可以當誘餌。'},
+  {id:'expert',title:'大師型',icon:'star',text:'推算這一手與下一手的攻防，會混用幾種策略。'}
+];
+function normalized(xs){
+  const sum=xs.reduce((a,v)=>a+v,0);
+  return sum>0 ? xs.map(v=>v/sum) : xs.map(()=>1/xs.length);
+}
+function distribution(scores,temp){
+  const highest=Math.max(...scores);
+  return normalized(scores.map(v=>Math.exp((v-highest)/temp)));
+}
+function drawOption(choices,weights,rng){
+  let roll=rng();
+  for(let i=0;i<choices.length;++i)if((roll-=weights[i])<0)return choices[i];
+  return choices[choices.length-1];
+}
+function resourceValue(s){
+  const missing=s.rest===THUNDER?.44:s.rest===WIND?.18:s.rest===MIRROR?.16:0;
+  const future=[.32,.12,.17,.22,.37][s.previous]||0;
+  return [0,.47,.82,.92][s.mana]-missing+future+(s.spent?0:.21);
+}
+function valueOfBoard(b){
+  if(b.over)return Math.sign(b.pos)*11;
+  const imminent=b.round>=LAST?1.3:b.round===LAST-1?1.1:1;
+  return b.pos*imminent+(resourceValue(b.p)-resourceValue(b.e))*(b.round>=LAST?.45:1);
+}
+// Two-sided regret matching approximates a mixed strategy for a simultaneous
+// move. It never assumes that a participant sees the other's locked choice.
+function mixed(grid,rounds) {
+  const rows=grid.length,cols=grid[0].length;
+  const rp=Array(rows).fill(0),re=Array(cols).fill(0);
+  const sum=Array(rows).fill(0), vp=rp.slice(),ve=re.slice();
+  let total=0;
+  for(let t=0;t<rounds;t++){
+    const a=normalized(rp.map(v=>Math.max(0,v))),b=normalized(re.map(v=>Math.max(0,v)));
+    vp.fill(0);ve.fill(0);
+    let value=0;
+    for(let i=0;i<rows;i++){
+      for(let j=0;j<cols;j++){
+        vp[i]+=grid[i][j]*b[j];
+        ve[j]+=grid[i][j]*a[i];
+      }
+      value+=a[i]*vp[i];
+      sum[i]+=a[i];
+    }
+    for(let i=0;i<rows;i++)rp[i]+=vp[i]-value;
+    for(let j=0;j<cols;j++)re[j]+=value-ve[j];
+    total+=value;
+  }
+  return {value:total/rounds,weights:normalized(sum)};
+}
+function lookAhead(b){
+  if(b.over)return valueOfBoard(b);
+  const responses=moves(b,-1);
+  const grid=moves(b,1).map(a=>responses.map(c=>valueOfBoard(transition(b,a,c))));
+  return .15*valueOfBoard(b)+.85*mixed(grid,16).value;
+}
+function prediction(b,others,history){
+  return normalized(others.map(c=>{
+    let mass=1+(c.link?.52:0);
+    for(let k=history.length-1,age=0;k>=0 && age<9;k--,age++){
+      const event=history[k];
+      const w=.85**age;
+      if(event.id===c.id)mass+=1.2*w;
+      if(event.role===c.role)mass+=.32*w;
+      if(k && history[k-1].id===b.e.previous && event.id===c.id)mass+=3*w;
+    }
+    return mass*(c.anchor?.23:1);
+  }));
+}
+function chooseFor(b,mode,history=[],rng=Math.random){
+  const mine=moves(b,1),opp=moves(b,-1);
+  if(!mine.length || b.over)throw Error('Cannot act outside a round');
+  if(mode==='random')return mine[Math.floor(rng()*mine.length)];
+  if(mode==='expert'){
+    const grid=mine.map(a=>opp.map(c=>lookAhead(transition(b,a,c))));
+    const weights=mixed(grid,84).weights;
+    return drawOption(mine,weights,rng);
+  }
+  const estimate=mode==='reader'?prediction(b,opp,history):normalized(opp.map(c=>c.anchor?.21:1));
+  const bias=mode==='rush'?[1.4,2.05,-.6,.28,-.4]:
+    mode==='guard'?[-.45,-.5,1.3,.03,1.48]:[0,0,0,0,0];
+  const simple=mode==='guard'||mode==='rush';
+  const scores=mine.map(a=>{
+    let mean=0,safest=Infinity;
+    for(let j=0;j<opp.length;j++){
+      const rating=valueOfBoard(transition(b,a,opp[j]));
+      mean+=rating*estimate[j];
+      safest=Math.min(safest,rating);
+    }
+    const caution=mode==='balanced'?.14:mode==='reader'?.055:.035;
+    return mean*(1-caution)+safest*caution+bias[a.id]+(a.link&&simple?.38:0)-(a.anchor?.27:0);
+  });
+  const weights=distribution(scores,simple?1.06:mode==='reader'?.43:.88);
+  return drawOption(mine,weights,rng);
+}
 let audioCtx = null;
 let soundEnabled = true;
 
@@ -589,140 +1002,330 @@ function magicFx(type) {
 }
 
 
-const byId = id => document.getElementById(id);
-const ui = {
-  enemy:byId('slot-enemy'), player:byId('slot-player'), banner:byId('result-banner'),
-  score:byId('score-badge'), turn:byId('turn-badge'), knot:byId('knot-marker'),
-  hand:byId('hand-container'), rules:byId('rules-panel'), end:byId('end-overlay'),
-  sound:byId('btn-sound'), restart:byId('btn-restart'), guide:byId('spell-guide')
-};
+
+
+const root=document.getElementById('tactics-game');
+const $=id=>root.querySelector('#'+id);
 const symbol = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const face = card => `
-  <span class="art texture" aria-hidden="true"></span>
-  <span class="crest" aria-hidden="true">${symbol(card.role)}</span>
-  <span class="inscription"><span class="spell-name">${card.name}</span><span class="spell-desc">${card.desc}</span></span>`;
-const accessibleName = card => card.name + '，' + ROLES[card.role] + '，' + card.desc;
-const back = '<div class="card reverse" role="img" aria-label="已蓋牌"><i class="finial"></i><span class="texture"></span><i class="finial"></i></div>';
-const promptText = '選一張魔法牌，與對手同時翻牌。';
-let flipTimer, nextTimer;
-
-function renderGuide(){
-  ui.guide.innerHTML = CARDS.map(c=>`<div class="guide-row">
-    <span class="texture ${c.type}" aria-hidden="true"></span>
-    <span class="guide-title"><b>${c.name}</b><small>${symbol(c.role)}${ROLES[c.role]}</small></span>
-    <p>${c.rule}</p></div>`).join('');
+const storeKey='wood-duel-tactics-1';
+const blankRecord=()=>({win:0,loss:0,draw:0});
+const stats=RIVALS.map(()=>blankRecord());
+let foe=2, storageOK=false;
+try{
+  const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
+  if(Number.isInteger(saved.foe)&&RIVALS[saved.foe])foe=saved.foe;
+  if(typeof saved.sound==='boolean')soundEnabled=saved.sound;
+  stats.forEach((rec,i)=>{for(const key of Object.keys(rec)){
+    const n=saved.results?.[i]?.[key];if(Number.isSafeInteger(n)&&n>=0)rec[key]=n;
+  }});
+}catch{}
+function save(){
+  try{localStorage.setItem(storeKey,JSON.stringify({foe,sound:soundEnabled,results:stats}));storageOK=true}
+  catch{storageOK=false}
 }
-
-function resetSlots() {
-  ui.enemy.innerHTML=back;
-  ui.player.innerHTML='<div class="empty">'+symbol('hand')+'<span>等待選牌</span></div>';
+const ui={
+  enemy:$('slot-enemy'),player:$('slot-player'),banner:$('result-banner'),
+  score:$('score-badge'),turn:$('turn-badge'),knot:$('knot-marker'),
+  hand:$('hand-container'),panel:$('panel'),end:$('end-overlay'),
+  sound:$('btn-sound'),restart:$('btn-restart'),anchor:$('anchor'),
+  test:$('forecast'),log:$('log-btn'),rival:$('rival-btn'),rules:$('btn-rules')
+};
+let board, logs=[], arranged=[], sealed=null, anchoring=false, busy=false;
+let revealTimer, settleTimer, lastOpening=-1;
+const back='<div class="card reverse" role="img" aria-label="已蓋牌"><i class="finial"></i><span class="texture"></span><i class="finial"></i></div>';
+const effect=c=>c.role==='attack'?'拉力 '+c.power:c.id===MIRROR?'反彈再 +1':c.id===THUNDER?'破防 +'+c.power:'格擋 +1';
+const fee=c=>c.cost?'−'+c.cost:c.gain?'+'+c.gain:c.id===MIRROR?'免':'0';
+const energyLabel=c=>c.cost?'消耗 '+c.cost+' 魔力':c.gain?'回復 1 魔力':'不耗魔力';
+const names=c=>c.name+'，'+GROUP[c.role]+'，'+effect(c)+'，'+energyLabel(c)+(c.link?'，連招'+CHAINS[board.p.previous]:'');
+const crest=c=>`<span class="crest" aria-hidden="true">${symbol(c.role)}</span>`;
+const art=c=>`<span class="art texture" aria-hidden="true"></span>${crest(c)}<span class="inscription"><span class="spell-name">${c.name}</span><span class="spell-desc">${effect(c)}</span></span>`;
+const costMark=c=>`<span class="cost ${c.cost?'debit':''}">${fee(c)}<i></i></span>`;
+const miniature=c=>`<span class="tile texture ${c.type}" aria-hidden="true"></span>`;
+const linkFor=s=>s.previous<0?'':NAMES[s.previous]+'接'+NAMES[FOLLOW[s.previous]]+'，'+CHAINS[s.previous];
+function mana(s){
+  return `<span class="mana-caption">魔力</span><span class="gems" aria-hidden="true">${[0,1,2].map(i=>'<i class="'+(s.mana>i?'full':'')+'"></i>').join('')}</span><span class="mana-count">${s.mana}/${CAP}</span>`;
 }
-function reveal(slot,card){
-  slot.innerHTML=`<div class="card reveal ${card.type}" role="img" aria-label="${accessibleName(card)}">${face(card)}</div>`+magicFx(card.type);
-}
-function renderStatus() {
-  ui.score.innerHTML=`勝 <b>${state.wins}</b> <i>/</i> 敗 <b>${state.losses}</b>`;
-  ui.turn.textContent='第 '+state.turn+' 回合';
-  ui.knot.style.left=(state.pos+MAX_POS)/(2*MAX_POS)*100+'%';
-  ui.knot.textContent=state.pos>0?'+'+state.pos:String(state.pos);
-  ui.knot.dataset.side=state.pos>0?'player':state.pos<0?'enemy':'';
-}
-
-function renderHand(changed=-1) {
-  if(!ui.hand.childElementCount){
-    for(let i=0;i<4;i++){
-      const button=document.createElement('button');
-      button.type='button';
-      button.addEventListener('click',event=>playTurn(i,event.detail===0));
-      ui.hand.appendChild(button);
-    }
-  }
-  state.hand.forEach((card,i)=>{
-    const button=ui.hand.children[i];
-    button.className='card '+card.type+(i===changed?' dealt':'');
-    button.setAttribute('aria-label',accessibleName(card));
-    button.title=ROLES[card.role]+' · '+card.rule;
-    button.innerHTML=face(card);
-    button.disabled=state.busy;
-  });
-}
-
-function showEnd(isWin) {
-  if(isWin) state.wins++; else state.losses++;
-  renderStatus();
-  playSfx(isWin?'win':'lose');
-  ui.end.style.setProperty('--tone',isWin?'#1d6553':'#964235');
-  byId('end-title').textContent=isWin?'你贏了！':'這局對手獲勝';
-  byId('end-subtitle').textContent='第 '+state.turn+' 回合，'+(isWin?'你把繩結拉到了 +6。':'對手把繩結拉到了 −6。');
-  ui.end.showModal();
-}
-
-function playTurn(i,keyboard) {
-  if(state.busy || ui.end.open || ui.rules.open) return;
-  state.busy=true;
-  const player=state.hand[i], enemy=pickCard();
-  state.hand[i]=pickCard();
-  for(const button of ui.hand.children) {
-    button.classList.remove('dealt');
-    button.disabled=true;
-  }
-  ui.player.innerHTML=back;
-  ui.banner.textContent='雙方已蓋牌，準備翻牌。';
-  playSfx('flip');
-  flipTimer=setTimeout(()=>{
-    reveal(ui.player,player);
-    reveal(ui.enemy,enemy);
-    const outcome=resolveClash(player,enemy);
-    state.pos=clamp(state.pos+outcome.delta,-MAX_POS,MAX_POS);
-    ui.banner.textContent=outcome.msg;
-    playSfx('hit');
-    renderStatus();
-    const ended=Math.abs(state.pos)===MAX_POS;
-    nextTimer=setTimeout(()=>{
-      if(ended){
-        showEnd(state.pos>0);
-        return;
-      }
-      state.turn++;
-      state.busy=false;
-      resetSlots();
-      renderStatus();
-      renderHand(i);
-      if(keyboard && !ui.rules.open && document.activeElement===document.body) ui.hand.children[i].focus({preventScroll:true});
-      ui.banner.textContent='選一張牌，開始下一回合。';
-    },ended?930:1650);
-  },420);
-}
-
-function resetGame(){
-  clearTimeout(flipTimer);
-  clearTimeout(nextTimer);
-  if(ui.end.open) ui.end.close();
-  state.pos=0;
-  state.turn=1;
-  state.busy=false;
-  state.hand=Array.from({length:4},pickCard);
-  resetSlots();
-  renderStatus();
-  renderHand();
-  ui.banner.textContent=promptText;
-}
-
-byId('btn-rules').addEventListener('click',()=>ui.rules.showModal());
-byId('close-rules').addEventListener('click',()=>ui.rules.close());
-ui.rules.addEventListener('click',event=>{if(event.target===ui.rules) ui.rules.close()});
-ui.sound.addEventListener('click',()=>{
-  soundEnabled=!soundEnabled;
+function updateSound(){
   ui.sound.setAttribute('aria-pressed',String(soundEnabled));
   ui.sound.title=soundEnabled?'關閉音效':'開啟音效';
-  byId('sound-icon').setAttribute('href',soundEnabled?'#i-sound':'#i-mute');
-});
-ui.restart.addEventListener('click',resetGame);
-byId('btn-play-again').addEventListener('click',resetGame);
-ui.end.addEventListener('cancel',event=>{event.preventDefault(); resetGame()});
-renderGuide();
-resetGame();
+  $('sound-icon').setAttribute('href',soundEnabled?'#i-sound':'#i-mute');
+}
+function status(){
+  const wins=stats.reduce((n,v)=>n+v.win,0),losses=stats.reduce((n,v)=>n+v.loss,0);
+  ui.score.innerHTML=`勝 <b>${wins}</b> <i>/</i> 敗 <b>${losses}</b>`;
+  const r=busy&&logs.length&&logs[logs.length-1].after===board?logs.length:Math.min(board.round,LAST);
+  ui.turn.textContent=r===LAST?'最後一回合':'第 '+r+' / '+LAST+' 回合';
+  ui.knot.style.left=(board.pos+LIMIT)/(2*LIMIT)*100+'%';
+  ui.knot.textContent=signed(board.pos);
+  ui.knot.dataset.side=board.pos>0?'player':board.pos<0?'enemy':'';
+  $('our-mana').innerHTML=mana(board.p);
+  $('their-mana').innerHTML=mana(board.e);
+  $('left-edge').classList.toggle('lit',canAnchor(board,1));
+  $('right-edge').classList.toggle('lit',canAnchor(board,-1));
+}
+function slots(){
+  ui.enemy.innerHTML=back;
+  ui.player.innerHTML='<div class="empty">'+symbol(anchoring?'anchor':'hand')+'<span>'+(anchoring?'定錨待發':'等待選牌')+'</span></div>';
+  $('their-title').textContent='對手已蓋牌';
+  $('our-title').textContent=anchoring?'我方定錨':'我方出牌';
+}
+function reveal(slot,c){
+  slot.innerHTML=`<div class="card reveal ${c.type}${c.link?' enhanced':''}" role="img" aria-label="${c.name}，${effect(c)}">${art(c)}</div>`+magicFx(c.type);
+}
+function advice(){
+  if(anchoring)return '定錨已選，輸贏最多動 1 格。再點可取消。';
+  if(board.round===LAST)return '本回合結束時，繩結在哪邊，哪邊就贏。';
+  if(canAnchor(board,1))return '可選定錨，這一手雙方最多拉 1 格。';
+  if(canAnchor(board,-1))return '對手還能定錨，拉力可能被限在 1 格。';
+  if(board.p.previous<0)return '上方是對手的手牌。點「試算」看每種結果。';
+  const follow=spell(board.p,FOLLOW[board.p.previous]);
+  return follow.usable?linkFor(board.p)+'。':'用風刃或晶壁回魔。上一手的牌會休息一輪。';
+}
+function setAnchor(){
+  const ready=canAnchor(board);
+  ui.anchor.disabled=!ready||busy;
+  ui.anchor.setAttribute('aria-pressed',String(anchoring));
+  ui.anchor.title=board.p.spent?'這局已用過定錨':ready?'先選定錨，再選牌。拉力上限 1 格。':'落後至少 3 格才能使用，每局一次';
+  ui.anchor.querySelector('span').textContent=board.p.spent?'已用':anchoring?'取消':'定錨';
+  $('advice').textContent=advice();
+}
+function paintOptions(highlight=-1){
+  const ours=arranged.map(id=>spell(board.p,id));
+  const theirs=hand(board.e);
+  $('rival-name').textContent=RIVALS[foe].title;
+  $('their-hand').innerHTML=theirs.map(c=>`<span class="small-pick${c.usable?'':' blocked'}${c.link?' combo':''}" title="${c.name} · ${effect(c)} · ${energyLabel(c)}${c.usable?'':' · 魔力不足'}">${miniature(c)}<span>${c.name}</span><b class="pull-preview"></b></span>`).join('');
+  $('their-hand').setAttribute('aria-label','對手可出'+theirs.filter(c=>c.usable).map(c=>c.name).join('、')+'。待補'+NAMES[board.e.rest]);
+  $('waiting').textContent='待補 '+NAMES[board.p.rest];
+  ours.forEach((c,i)=>{
+    const btn=ui.hand.children[i];
+    btn.className='card '+c.type+(c.link?' enhanced':'')+(!c.usable?' locked':'')+(i===highlight?' dealt':'');
+    btn.disabled=!c.usable||busy;
+    btn.title=(c.usable?'':'魔力不足 · ')+names(c);
+    btn.setAttribute('aria-label',names(c)+(c.usable?'':'，魔力不足'));
+    btn.innerHTML=art(c)+costMark(c)+(c.link?'<span class="chain-mark">連招</span>':'')+(!c.usable?'<span class="locked-note">缺 '+(c.cost-board.p.mana)+' 魔</span>':'');
+  });
+  for(const button of [ui.rival,ui.score,ui.test,ui.rules])button.disabled=busy;
+  ui.log.disabled=busy||!logs.length;
+  setAnchor();
+}
+function hover(i){
+  if(busy||board.over)return;
+  const c=i<0?null:spell(board.p,arranged[i]);
+  const strip=$('their-hand');
+  strip.classList.toggle('preview-on',!!c?.usable);
+  const theirs=hand(board.e);
+  for(let j=0;j<theirs.length;j++){
+    const target=strip.children[j].querySelector('.pull-preview'),e=theirs[j];
+    if(!c?.usable||!e.usable){target.textContent='';continue}
+    const next=transition(board,{...c,anchor:anchoring},e);
+    const n=next.pos-board.pos;
+    target.textContent=signed(n);
+    target.dataset.sign=Math.sign(n);
+  }
+  $('advice').textContent=c?.usable?(canAnchor(board,-1)?'上方數字先按對手未定錨計算。':c.name+'對各牌的格數顯示在上方，正數往右。'):advice();
+}
+function startTurn(highlight=-1){
+  busy=false;anchoring=false;
+  $('their-hand').classList.remove('preview-on');
+  // No selection, focus, pointer data or forecast is passed to the opponent.
+  sealed=Object.freeze(chooseFor(flipSide(board),RIVALS[foe].id,logs.map(item=>item.p)));
+  status();slots();paintOptions(highlight);
+  const last=logs[logs.length-1];
+  ui.banner.textContent=last?(last.p.anchor?'我方定錨 · ':last.e.anchor?'對手定錨 · ':'上回合 · ')+'對手'+last.e.name+'，'+(board.pos===last.before.pos?'平手':(board.pos>last.before.pos?'我方':'對手')+'拉了 '+Math.abs(board.pos-last.before.pos)+' 格')+'。':'選一張牌，雙方同時翻開。先拉到 +6 獲勝。';
+}
 
+
+function oneRow(c){
+  const rules=['遇落雷拉 2 格。無論勝負都回 1 魔。','消耗 1 魔，遇落雷拉 3 格。','消耗 2 魔，反彈風刃或火球的拉力，再多拉 1 格。','擊破兩種防禦，拉 3 格。不花魔力。','擋下進攻，拉 1 格。無論勝負都回 1 魔。'];
+  return `<div class="guide-row">${miniature(c)}<span class="guide-title"><b>${c.name}</b><small>${symbol(c.role)}${GROUP[c.role]}</small></span><p>${rules[c.id]}</p></div>`;
+}
+function rules(){
+  return `<p>選一張手牌，雙方同時翻開。先拉到 <b class="player">+6</b> 就贏，被拉到 <b class="enemy">−6</b> 就輸。若第 12 回合還沒到端點，領先的一方獲勝，居中就平手。</p>
+  <h3>讀對手的牌</h3>
+  <p>雙方各有五種牌，四張在手，一張待補。用過的牌下回合休息，原本待補的牌接替它。上方顯示對手四張牌，劃線代表缺魔，金色標記代表可連招。電腦在你選牌前就已蓋牌。</p>
+  <h3>魔力與攻防</h3>
+  <p>起始 1 魔，上限 3 魔。牌角標記回魔或耗魔，這些加減無論勝負都生效。灰色手牌要先回魔才能出。</p>
+  <div id="spell-guide">${ORDER.map(id=>oneRow(spell(profile(-1),id))).join('')}</div>
+  <p>雙方進攻時，拉力大的一方拉動差額。拉力相同、雙方都防禦或都用落雷，繩結不動。鏡返會連同強化的拉力一起反彈。</p>
+  <h3>連招只看上一手</h3>
+  <p>不論上一手輸贏，都可接亮起的牌，也可以故意換招。兩邊適用相同規則。</p>
+  <div class="chain-list">${[WIND,FIRE,WALL,MIRROR,THUNDER].map(id=>`<div><span>${NAMES[id]} → ${NAMES[FOLLOW[id]]}</span><b>${CHAINS[id]}</b></div>`).join('')}</div>
+  <h3>定錨與試算</h3>
+  <p>每方每局可以定錨一次。落後至少 3 格時，先點「定錨」再出牌，這一手雙方最多只能拉 1 格，魔力和連招照算。落後 5 格仍可能輸。</p>
+  <p class="rule-note">想知道出哪張最穩，先看「試算」。點對手名稱可改選五種對手，點「回顧」可重看每一手。</p>`;
+}
+function forecast(){
+  const us=arranged.map(id=>spell(board.p,id)),them=hand(board.e);
+  const tag=c=>`<span class="key-card ${c.usable?'':'blocked'}">${miniature(c)}${c.name}</span>`;
+  const rows=us.map(c=>{
+    const a={...c,anchor:anchoring};
+    const cells=them.map(d=>{
+      if(!c.usable||!d.usable)return '<td class="forbidden" aria-label="缺魔">—</td>';
+      const r=transition(board,a,d),n=r.pos-board.pos;
+      const result=r.over?(r.pos===0?'和':r.pos>0?'勝':'敗'):'';
+      const tint=Math.sign(r.over?r.pos:n);
+      return `<td data-sign="${tint}" aria-label="${c.name}對${d.name}，移動${signed(n)}格，${result}">${signed(n)}${result?'<small>'+result+'</small>':''}</td>`;
+    }).join('');
+    return `<tr><th scope="row">${tag(c)}</th>${cells}</tr>`;
+  }).join('');
+  return `<p>左邊是你的牌，上方是對手的牌。正數往右拉，負數往左拉。灰線表示該牌缺魔。</p>
+    <div class="forecast-note"><span>目前 ${signed(board.pos)} 格</span><span>第 ${board.round} / ${LAST} 回合</span></div>
+    <table class="matrix" aria-label="從我方角度計算的繩結移動格數"><thead><tr><th>我方</th>${them.map(c=>'<th scope="col">'+tag(c)+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <p class="rule-note">${anchoring?'已計入我方定錨，這手最多移動 1 格。':canAnchor(board,-1)?'表內按對手未定錨計算。如果對手定錨，本回合最多移動 1 格。':canAnchor(board)?'尚未計入定錨。關閉後可先選定錨，再出牌。':'表格顯示所有可能結果，沒有透露對手蓋住的牌。'}</p>
+    <div class="link-summary"><div><b>我方</b>　${linkFor(board.p)||'開局尚無連招'}</div><div><b>對手</b>　${linkFor(board.e)||'開局尚無連招'}</div></div>`;
+}
+function trail(){
+  if(!logs.length)return '';
+  const pts=[0,...logs.map(l=>l.after.pos)];
+  const points=pts.map((v,i)=>[12+i*268/(pts.length-1),40-v*5]);
+  const path=points.map(p=>p.join(',')).join(' ');
+  return `<svg class="trail" viewBox="0 0 294 80" role="img" aria-label="繩結位置依序為 ${pts.map(signed).join('、')}">
+     <path d="M12 10H280M12 70H280" stroke="currentColor" opacity=".15" fill="none"/>
+     <path d="M12 40H280" stroke="currentColor" opacity=".55" stroke-dasharray="3 3"/>
+     <polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+     ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===pts.length-1?4:2.5}" fill="${pts[i]>0?'#196849':pts[i]<0?'#ab422f':'#97692c'}"/>`).join('')}
+   </svg>`;
+}
+function recap(){
+  return `<div class="trailbox"><div class="hintline"><b>繩結走勢</b>上方是我方領先</div>${trail()}</div><p class="rule-note">點一回合，看當時的魔力和其他出牌結果。</p>
+    <div class="log-list">${logs.slice().reverse().map(({before,p,e,after})=>{
+      const n=after.pos-before.pos;
+      const options=hand(before.p).filter(c=>c.usable).map(c=>{
+        const r=transition(before,{...c,anchor:p.anchor},e);
+        return `<span${p.id===c.id?' class="actual"':''}>${c.name} ${signed(r.pos-before.pos)}</span>`;
+      }).join('');
+      const mark=(p.anchor?'我方定錨。':e.anchor?'對手定錨。':'')+(p.link?'我方連招。':'')+(e.link?'對手連招。':'');
+      return `<details><summary><span>${before.round}</span><span>我方 ${p.name}</span><span>對手 ${e.name}</span><b data-sign="${Math.sign(n)}">${signed(n)} 格</b></summary>
+        <p>${mark}${reason(p,e)}。繩結 ${signed(before.pos)} → ${signed(after.pos)}。</p>
+        <p>我方魔力 ${before.p.mana} → ${after.p.mana}，對手 ${before.e.mana} → ${after.e.mana}。</p>
+        <p>對手出${e.name}，定錨選擇不變時</p><div class="alternatives">${options}</div></details>`;
+    }).join('')}</div>`;
+}
+function rivals(){
+  const badges=stats.filter(t=>t.win>0).length;
+  return `<div class="collection"><strong>${symbol('star')} 已擊敗 ${badges} / 5</strong><span>${badges===5?'五位對手都已擊敗':'擊敗不同對手收集星章'}</span></div>
+   <div class="profiles">${RIVALS.map((r,i)=>{
+     const t=stats[i];
+     return `<button type="button" data-rival="${i}" class="profile${i===foe?' selected':''}">
+       <span class="emblem ${t.win?'awarded':''}">${symbol(t.win?'star':r.icon)}</span>
+       <span><span class="profile-title"><b>${r.title}${i===foe?' · 目前':''}</b><small>${t.win} 勝 ${t.loss} 敗 ${t.draw} 和</small></span><span class="profile-copy">${r.text}</span></span></button>`;
+   }).join('')}</div><p class="rule-note">${board.over?'選擇對手就能開始新的一局。':'改選其他對手會重新開局，本局不計勝負。'}${storageOK?'戰績存在此瀏覽器。':'此環境僅保留本次遊玩紀錄。'}</p>`;
+}
+function showPanel(view){
+  if(busy&&!board.over)return;
+  const entries={rules:['玩法與連招',rules],forecast:['出牌試算',forecast],review:['對局回顧',recap],rivals:['選擇對手',rivals]};
+  const [title,render]=entries[view];
+  $('panel-title').textContent=title;
+  $('panel-content').innerHTML=render();
+  if(!ui.panel.open)ui.panel.showModal();
+  ui.panel.scrollTop=0;
+}
+
+
+function showEnd(){
+  const sign=Math.sign(board.pos),row=stats[foe];
+  const unlocked=sign>0&&!row.win;
+  row[sign>0?'win':sign<0?'loss':'draw']++;
+  save();
+  status();
+  if(sign)playSfx(sign>0?'win':'lose');
+  ui.end.style.setProperty('--tone',sign>0?'#1d6553':sign<0?'#964235':'#79511f');
+  $('end-title').textContent=sign>0?'你贏了！':sign<0?'這局對手獲勝':'雙方平手';
+  $('end-subtitle').textContent=Math.abs(board.pos)===LIMIT?
+    '第 '+logs.length+' 回合，繩結抵達 '+signed(board.pos)+'。':
+    sign?'打滿 12 回合，'+(sign>0?'我方':'對手')+'領先 '+Math.abs(board.pos)+' 格。':'打滿 12 回合，繩結留在中央。';
+  $('end-trail').innerHTML=trail();
+  $('end-summary').textContent=unlocked?'取得'+RIVALS[foe].title+'星章 · '+stats.filter(t=>t.win).length+' / 5':
+     '對戰'+RIVALS[foe].title+' · '+row.win+' 勝 '+row.loss+' 敗 '+row.draw+' 和';
+  if(ui.panel.open)ui.panel.close();
+  ui.end.showModal();
+}
+function play(i,keyboard=false){
+  if(busy||board.over||ui.panel.open||ui.end.open||!sealed)return;
+  const card=spell(board.p,arranged[i]);
+  if(!card.usable)return;
+  const p={...card,anchor:anchoring&&canAnchor(board)},e=sealed,before=board;
+  hover(-1);
+  sealed=null;busy=true;
+  for(const btn of ui.hand.children){btn.classList.remove('dealt');btn.disabled=true}
+  for(const btn of [ui.log,ui.test,ui.rules,ui.rival,ui.score,ui.anchor])btn.disabled=true;
+  ui.player.innerHTML=back;
+  ui.banner.textContent='雙方已蓋牌。';
+  $('advice').textContent='這一手結束後，補進'+NAMES[before.p.rest]+'。';
+  playSfx('flip');
+  revealTimer=setTimeout(()=>{
+    reveal(ui.player,p);reveal(ui.enemy,e);
+    $('their-title').textContent='對手'+(e.anchor?'定錨':e.link?'連招':'出牌');
+    $('our-title').textContent='我方'+(p.anchor?'定錨':p.link?'連招':'出牌');
+    board=transition(before,p,e);
+    logs.push({before,p,e,after:board});
+    ui.banner.textContent=describe(before,board,p,e);
+    $('advice').textContent='我方魔力 '+before.p.mana+' → '+board.p.mana+'　對手魔力 '+before.e.mana+' → '+board.e.mana;
+    status();playSfx('hit');
+    settleTimer=setTimeout(()=>{
+      if(board.over){showEnd();return}
+      arranged[i]=before.p.rest;
+      startTurn(i);
+      if(keyboard&&document.activeElement===document.body)Array.from(ui.hand.children).find(b=>!b.disabled)?.focus({preventScroll:true});
+    },board.over?1250:1640);
+  },380);
+}
+function resetGame(){
+  clearTimeout(revealTimer);clearTimeout(settleTimer);
+  if(ui.panel.open)ui.panel.close();
+  if(ui.end.open)ui.end.close();
+  const available=[MIRROR,FIRE,WALL].filter(id=>id!==lastOpening);
+  lastOpening=lastOpening<0?MIRROR:available[Math.floor(Math.random()*available.length)];
+  board=gameStart(lastOpening);
+  logs=[];
+  arranged=hand(board.p).map(c=>c.id);
+  startTurn();
+}
+function init(){
+  for(let i=0;i<4;i++){
+    const button=document.createElement('button');
+    button.type='button';
+    button.addEventListener('click',event=>play(i,event.detail===0));
+    button.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')hover(i)});
+    button.addEventListener('pointerleave',()=>hover(-1));
+    button.addEventListener('focus',()=>hover(i));
+    button.addEventListener('blur',()=>hover(-1));
+    ui.hand.appendChild(button);
+  }
+  function press(el,action){el.addEventListener('click',action)}
+  press(ui.anchor,()=>{
+    if(busy||!canAnchor(board))return;
+    anchoring=!anchoring;
+    setAnchor();slots();
+  });
+  press(ui.test,()=>showPanel('forecast'));
+  press(ui.log,()=>showPanel('review'));
+  press(ui.rules,()=>showPanel('rules'));
+  press(ui.score,()=>showPanel('rivals'));
+  press(ui.rival,()=>showPanel('rivals'));
+  press($('dismiss'),()=>ui.panel.close());
+  press(ui.panel,event=>{if(event.target===ui.panel)ui.panel.close()});
+  press($('panel-content'),event=>{
+    const button=event.target.closest('button[data-rival]');
+    if(!button)return;
+    const index=Number(button.dataset.rival);
+    if(index===foe&&!board.over){ui.panel.close();return}
+    if(!RIVALS[index])return;
+    foe=index;save();resetGame();
+  });
+  press(ui.sound,()=>{soundEnabled=!soundEnabled;updateSound();save()});
+  press(ui.restart,resetGame);
+  press($('btn-play-again'),resetGame);
+  press($('review'),()=>showPanel('review'));
+  press($('change'),()=>showPanel('rivals'));
+  ui.end.addEventListener('cancel',event=>{event.preventDefault();resetGame()});
+  updateSound();
+  save();
+  resetGame();
+}
+init();
+
+})();
 </script>
 </body>
 </html>
