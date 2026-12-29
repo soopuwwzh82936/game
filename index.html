@@ -206,7 +206,7 @@ h1{font-size:clamp(25px,3.5vh,32px);letter-spacing:.065em;line-height:1.25;color
 }
 .hand .card:enabled:active{transform:translateY(-2px) scale(.98);transition-duration:.08s}
 .hand .card:disabled{filter:brightness(.76) saturate(.8)}
-.hand .card.dealt{animation:deal .24s ease-out both}
+.hand .card.dealt{animation:deal .24s ease-out}
 .slot .reveal{animation:reveal .32s cubic-bezier(.18,.77,.38,1) both}
 .slot .reveal::after{animation:sheen .68s .12s ease-out}
 .slot .cast{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--light);overflow:visible;filter:drop-shadow(0 0 4px currentColor)}
@@ -359,6 +359,15 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
   .hand .spell-desc{font-size:10px}
   .hand .inscription{height:44%}
   .legend,.legend span{gap:2px}
+}
+@media(max-width:540px) and (max-height:625px){
+  :root{--gap:10px;--slot-w:clamp(90px,24vw,105px)}
+  body{padding-block:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+  .arena{padding-block:13px 10px}
+  .balance{padding-top:7px}
+  .track{height:43px}
+  .announce{margin-top:6px}
+  .hand-top{margin-block:3px 8px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
