@@ -380,7 +380,7 @@ dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
 :root{--gap:clamp(8px,1.4vh,15px);--slot-w:clamp(88px,13.4vh,134px)}
 body{padding-block:clamp(9px,1.9vh,21px)}
 .game{width:min(100%,clamp(610px,94svh,820px))}
-body:has(dialog[open]){overflow:auto}
+body:has(dialog[open]){overflow:hidden}
 .topbar button,.hand-top button,.opponent-bar button,.footline button,.end-actions button{touch-action:manipulation}
 .score{border-radius:0;box-shadow:none;background:none}
 .score:hover{text-decoration:underline;text-underline-offset:4px}
@@ -658,7 +658,7 @@ body:has(dialog[open]){overflow:auto}
   .empty{font-size:11px}
   .announce{margin-top:4px}
   .small-pick .tile,.small-pick .pull-preview{height:24px;width:24px}
-  .hand .card{min-height:105px}
+  .hand .card{min-height:104px}
   .hand .card .cost{font-size:10.5px}
 }
 @media (min-width:540px) and (max-height:655px) and (orientation:landscape){
@@ -781,6 +781,51 @@ body:has(dialog[open]){overflow:auto}
   #end-overlay .trail{max-height:45px}
   #end-overlay .outcome{padding:10px}
 }
+
+@media (min-width:540px) and (min-height:355px) and (max-height:414px) and (orientation:landscape){
+  :root{--slot-w:min(11.8vw,21svh);--gap:6px}
+  .arena{padding-block:9px}
+  .opponent-bar{padding-bottom:4px;margin-bottom:6px}
+  .announce{min-height:31px}
+  #result-banner{font-size:12px}
+}
+@media (min-width:541px) and (max-width:700px) and (max-height:790px) and (orientation:portrait),
+       (min-width:541px) and (max-width:700px) and (min-height:656px) and (max-height:790px){
+  :root{--slot-w:clamp(74px,13.5svh,103px);--gap:9px}
+  body{padding-block:8px}
+  .game{width:min(100%,77svh)}
+  .arena{padding-block:10px}
+  .track{height:39px}
+  .opponent-bar{padding-bottom:6px;margin-bottom:6px}
+  .axis{width:15svh}
+  .hand .card{aspect-ratio:1/1.32}
+  .hand-top{margin:0 0 8px}
+  .footline{margin-top:7px}
+  .balance{padding-top:6px}
+}
+@media (min-width:701px) and (min-height:701px) and (max-height:716px){
+  body{padding-block:8px}
+}
+@media(max-width:540px) and (min-height:682px) and (max-height:718px){
+  :root{--gap:9px}
+  .hand .card{aspect-ratio:1/1.48}
+}
+@media (max-width:365px) and (max-height:600px){
+  .footline{margin-top:5px}
+  .hand .card{aspect-ratio:1/1.42}
+}
+.mode-button,.revisit{
+  min-height:36px;font-size:13px;font-weight:700;color:#1c5549;
+  background:#e2eee2;border-radius:9px;border:1px solid #8bac97;
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;
+}
+.mode-button{width:100%;margin:12px 0 6px}
+.revisit{margin-top:6px;width:100%}
+.revisit .icon,.mode-button .icon{width:15px;height:15px}
+.mode-button:hover,.revisit:hover{background:#cfe6d4}
+.mode-note{color:#655031;font-size:13px}
+#score-badge.training{color:#1d604e;font-weight:750;gap:4px}
+.training .icon{width:14px;height:14px}
 
   </style>
 </head>
@@ -1164,6 +1209,15 @@ const storeKey='wood-duel-tactics-1';
 const blankRecord=()=>({win:0,loss:0,draw:0});
 const stats=RIVALS.map(()=>blankRecord());
 let foe=2, storageOK=false;
+let practice=typeof location!=='undefined'&&/[?&]practice=1(?:&|$)/.test(location.search);
+function setMode(learning){
+  practice=learning;
+  try{
+    const url=new URL(location.href);
+    if(learning)url.searchParams.set('practice','1');else url.searchParams.delete('practice');
+    history.replaceState(null,'',url.href);
+  }catch{}
+}
 try{
   const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
   if(Number.isInteger(saved.foe)&&RIVALS[saved.foe])foe=saved.foe;
@@ -1173,6 +1227,7 @@ try{
   }});
 }catch{}
 function save(){
+  if(practice)return;
   try{localStorage.setItem(storeKey,JSON.stringify({foe,sound:soundEnabled,results:stats}));storageOK=true}
   catch{storageOK=false}
 }
@@ -1205,7 +1260,9 @@ function updateSound(){
 }
 function status(){
   const wins=stats.reduce((n,v)=>n+v.win,0),losses=stats.reduce((n,v)=>n+v.loss,0);
-  ui.score.innerHTML=`勝 <b>${wins}</b> <i>/</i> 敗 <b>${losses}</b>`;
+  ui.score.classList.toggle('training',practice);
+  ui.score.title=practice?'練習局不計戰績，點此切回正式對局':'查看對戰紀錄與對手';
+  ui.score.innerHTML=practice?symbol('reset')+'練習局':`勝 <b>${wins}</b> <i>/</i> 敗 <b>${losses}</b>`;
   const r=busy&&logs.length&&logs[logs.length-1].after===board?logs.length:Math.min(board.round,LAST);
   ui.turn.textContent=r===LAST?'最後一回合':'第 '+r+' / '+LAST+' 回合';
   ui.knot.style.left=(board.pos+LIMIT)/(2*LIMIT)*100+'%';
@@ -1231,6 +1288,7 @@ function advice(){
   if(board.round===LAST)return '本回合結束時，繩結在哪邊，哪邊就贏。';
   if(canAnchor(board,1))return '可選定錨，這一手雙方最多拉 1 格。';
   if(canAnchor(board,-1))return '對手還能定錨，拉力可能被限在 1 格。';
+  if(practice&&board.round===1)return '練習不計戰績。點「回顧」可重試任一手。';
   if(board.p.previous<0)return '上方是對手的手牌。點「試算」看每種結果。';
   const follow=spell(board.p,FOLLOW[board.p.previous]);
   return follow.usable?linkFor(board.p)+'。':'用風刃或晶壁回魔。上一手的牌會休息一輪。';
@@ -1278,13 +1336,17 @@ function hover(i){
   }
   $('advice').textContent=c?.usable?(canAnchor(board,-1)?'上方數字先按對手未定錨計算。':c.name+'對各牌的格數顯示在上方，正數往右。'):advice();
 }
-function startTurn(highlight=-1){
+function startTurn(highlight=-1,repeat=null){
   busy=false;anchoring=false;
   $('their-hand').classList.remove('preview-on');
   // No selection, focus, pointer data or forecast is passed to the opponent.
-  sealed=Object.freeze(chooseFor(flipSide(board),RIVALS[foe].id,logs.map(item=>item.p)));
+  sealed=repeat||Object.freeze(chooseFor(flipSide(board),RIVALS[foe].id,logs.map(item=>item.p)));
   status();slots();paintOptions(highlight);
   const last=logs[logs.length-1];
+  if(repeat){
+    ui.banner.textContent='重試第 '+board.round+' 回合，對手仍出'+repeat.name+(repeat.anchor?'並定錨':'')+'。';
+    return;
+  }
   ui.banner.textContent=last?(last.p.anchor?'我方定錨 · ':last.e.anchor?'對手定錨 · ':'上回合 · ')+'對手'+last.e.name+'，'+(board.pos===last.before.pos?'平手':(board.pos>last.before.pos?'我方':'對手')+'拉了 '+Math.abs(board.pos-last.before.pos)+' 格')+'。':'選一張牌，雙方同時翻開。先拉到 +6 獲勝。';
 }
 
@@ -1306,7 +1368,7 @@ function rules(){
   <div class="chain-list">${[WIND,FIRE,WALL,MIRROR,THUNDER].map(id=>`<div><span>${NAMES[id]} → ${NAMES[FOLLOW[id]]}</span><b>${CHAINS[id]}</b></div>`).join('')}</div>
   <h3>定錨與試算</h3>
   <p>每方每局可以定錨一次。落後至少 3 格時，先點「定錨」再出牌，這一手雙方最多只能拉 1 格，魔力和連招照算。落後 5 格仍可能輸。</p>
-  <p class="rule-note">想知道出哪張最穩，先看「試算」。點對手名稱可改選五種對手，點「回顧」可重看每一手。</p>`;
+  <p class="rule-note">想知道出哪張最穩，先看「試算」。點對手名稱可換對手或開練習局。練習時，到「回顧」展開任一回合，就能保留對手當時的選擇，換一張牌重試。</p>`;
 }
 // Derive one observation only from cards and energy that both players can see.
 function tableHint(us,them){
@@ -1367,7 +1429,7 @@ function trail(){
    </svg>`;
 }
 function recap(){
-  return `<div class="trailbox"><div class="hintline"><b>繩結走勢</b>上方是我方領先</div>${trail()}</div><p class="rule-note">點一回合，看當時的魔力和其他出牌結果。</p>
+  return `<div class="trailbox"><div class="hintline"><b>繩結走勢</b>上方是我方領先</div>${trail()}</div><p class="rule-note">${practice?'展開一手就能重試。這一手對手出牌不變，往後的回合重新打。':board.over?'展開任一手，可從當時的牌面開始練習。原戰績保留。':'點一回合，看當時的魔力和其他出牌結果。'}</p>
     <div class="log-list">${logs.slice().reverse().map(({before,p,e,after})=>{
       const n=after.pos-before.pos;
       const options=hand(before.p).filter(c=>c.usable).map(c=>{
@@ -1378,18 +1440,21 @@ function recap(){
       return `<details><summary><span>${before.round}</span><span>我方 ${p.name}</span><span>對手 ${e.name}</span><b data-sign="${Math.sign(n)}">${signed(n)} 格</b></summary>
         <p>${mark}${reason(p,e)}。繩結 ${signed(before.pos)} → ${signed(after.pos)}。</p>
         <p>我方魔力 ${before.p.mana} → ${after.p.mana}，對手 ${before.e.mana} → ${after.e.mana}。</p>
-        <p>對手出${e.name}，定錨選擇不變時</p><div class="alternatives">${options}</div></details>`;
+        <p>對手出${e.name}，定錨選擇不變時</p><div class="alternatives">${options}</div>
+        ${practice||board.over?'<button type="button" class="revisit" data-rewind="'+(before.round-1)+'">'+symbol('reset')+(practice?'重試這一手':'從這一手開始練習')+'</button>':''}</details>`;
     }).join('')}</div>`;
 }
 function rivals(){
   const badges=stats.filter(t=>t.win>0).length;
   return `<div class="collection"><strong>${symbol('star')} 已擊敗 ${badges} / 5</strong><span>${badges===5?'五位對手都已擊敗':'擊敗不同對手收集星章'}</span></div>
+   <button type="button" data-mode="toggle" class="mode-button">${symbol('reset')}${practice?'結束練習，開新對局':'開一局練習，不計戰績'}</button>
+   <p class="mode-note">${practice?'練習時，從「回顧」能重試任一手。切換對手會繼續練習。':'練習局可回到任一手，換張牌再試。切換模式會重新開局。'}</p>
    <div class="profiles">${RIVALS.map((r,i)=>{
      const t=stats[i];
      return `<button type="button" data-rival="${i}" class="profile${i===foe?' selected':''}">
        <span class="emblem ${t.win?'awarded':''}">${symbol(t.win?'star':r.icon)}</span>
        <span><span class="profile-title"><b>${r.title}${i===foe?' · 目前':''}</b><small>${t.win} 勝 ${t.loss} 敗 ${t.draw} 和</small></span><span class="profile-copy">${r.text}</span></span></button>`;
-   }).join('')}</div><p class="rule-note">${board.over?'選擇對手就能開始新的一局。':'改選其他對手會重新開局，本局不計勝負。'}${storageOK?'戰績存在此瀏覽器。':'此環境僅保留本次遊玩紀錄。'}</p>`;
+   }).join('')}</div><p class="rule-note">${board.over?'選擇對手就能開始新的一局。':'改選其他對手會重新開局，本局不計勝負。'}${practice?'練習不會改變星章或戰績。':storageOK?'戰績存在此瀏覽器。':'此環境僅保留本次遊玩紀錄。'}</p>`;
 }
 function showPanel(view){
   if(busy&&!board.over)return;
@@ -1405,8 +1470,10 @@ function showPanel(view){
 function showEnd(){
   const sign=Math.sign(board.pos),row=stats[foe];
   const unlocked=sign>0&&!row.win;
-  row[sign>0?'win':sign<0?'loss':'draw']++;
-  save();
+  if(!practice){
+    row[sign>0?'win':sign<0?'loss':'draw']++;
+    save();
+  }
   status();
   if(sign)playSfx(sign>0?'win':'lose');
   ui.end.style.setProperty('--tone',sign>0?'#1d6553':sign<0?'#964235':'#79511f');
@@ -1415,7 +1482,7 @@ function showEnd(){
     '第 '+logs.length+' 回合，繩結抵達 '+signed(board.pos)+'。':
     sign?'打滿 12 回合，'+(sign>0?'我方':'對手')+'領先 '+Math.abs(board.pos)+' 格。':'打滿 12 回合，繩結留在中央。';
   $('end-trail').innerHTML=trail();
-  $('end-summary').textContent=unlocked?'取得'+RIVALS[foe].title+'星章 · '+stats.filter(t=>t.win).length+' / 5':
+  $('end-summary').textContent=practice?'練習局不計戰績。回顧時可重試任一手。':unlocked?'取得'+RIVALS[foe].title+'星章 · '+stats.filter(t=>t.win).length+' / 5':
      '對戰'+RIVALS[foe].title+' · '+row.win+' 勝 '+row.loss+' 敗 '+row.draw+' 和';
   if(ui.panel.open)ui.panel.close();
   ui.end.showModal();
@@ -1438,7 +1505,7 @@ function play(i,keyboard=false){
     $('their-title').textContent='對手'+(e.anchor?'定錨':e.link?'連招':'出牌');
     $('our-title').textContent='我方'+(p.anchor?'定錨':p.link?'連招':'出牌');
     board=transition(before,p,e);
-    logs.push({before,p,e,after:board});
+    logs.push({before,p,e,after:board,order:arranged.slice()});
     ui.banner.textContent=describe(before,board,p,e);
     $('advice').textContent='我方魔力 '+before.p.mana+' → '+board.p.mana+'　對手魔力 '+before.e.mana+' → '+board.e.mana;
     status();playSfx('hit');
@@ -1449,6 +1516,18 @@ function play(i,keyboard=false){
       if(keyboard&&document.activeElement===document.body)Array.from(ui.hand.children).find(b=>!b.disabled)?.focus({preventScroll:true});
     },board.over?1250:1640);
   },380);
+}
+function replayFrom(index){
+  const selected=logs[index];
+  if(!selected||(!practice&&!board.over)||!ui.panel.open)return;
+  clearTimeout(revealTimer);clearTimeout(settleTimer);
+  ui.panel.close();
+  if(ui.end.open)ui.end.close();
+  setMode(true);
+  board=selected.before;
+  arranged=selected.order.slice();
+  logs=logs.slice(0,index);
+  startTurn(-1,selected.e);
 }
 function resetGame(){
   clearTimeout(revealTimer);clearTimeout(settleTimer);
@@ -1486,8 +1565,14 @@ function init(){
   press($('dismiss'),()=>ui.panel.close());
   press(ui.panel,event=>{if(event.target===ui.panel)ui.panel.close()});
   press($('panel-content'),event=>{
-    const button=event.target.closest('button[data-rival]');
+    const button=event.target.closest('button');
     if(!button)return;
+    if(button.dataset.rewind!==undefined){replayFrom(Number(button.dataset.rewind));return}
+    if(button.dataset.mode!==undefined){
+      setMode(!practice);
+      resetGame();
+      return;
+    }
     const index=Number(button.dataset.rival);
     if(index===foe&&!board.over){ui.panel.close();return}
     if(!RIVALS[index])return;
