@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#091629">
-<title>守橋法師｜魔法卡牌</title>
-<meta name="description" content="把手中的火球丟向霜狼，冰封炎龍，選擇魔法強化，守住五波怪物。">
+<title>守橋法師｜潮汐遺跡</title>
+<link rel="preload" href="tide-1.jpg" as="image"><link rel="preload" href="mage-walk.png" as="image">
+<meta name="description" content="探索潮汐遺跡，冰封地下河，躲過霜狼，施放魔法卡牌挑戰炎龍。">
 <link rel="preload" href="familiars.png" as="image">
 <link rel="preload" href="spells-01.webp" as="image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%230b2943'/%3E%3Cpath fill='%23ffd68b' d='M20 1L24 16 37 20 24 24 20 39 16 24 3 20 16 16Z'/%3E%3C/svg%3E">
@@ -358,6 +359,66 @@ li{margin:.52em 0}dialog b{color:#fff0c4}
  #mana{font-size:min(1em,3.43vw)}
 }
 
+
+[hidden]{display:none!important}
+#dungeon{isolation:isolate;position:fixed;inset:0;overflow:hidden;background:#091522;touch-action:none;user-select:none;-webkit-user-select:none;--ui:clamp(13px,min(1.3vw,2.2svh),20px);font-size:var(--ui);--pad:clamp(12px,2.2vmin,34px);--low:max(env(safe-area-inset-bottom),var(--pad));--high:max(env(safe-area-inset-top),var(--pad))}
+#mapCanvas,.mapShade,#directions,#curtain{position:absolute;inset:0;width:100%;height:100%}
+#mapCanvas{cursor:crosshair;touch-action:none;-webkit-touch-callout:none}
+.mapShade{box-shadow:inset 0 0 6vmin #0511214d;background:linear-gradient(#040f209c,transparent 13%,transparent 85%,#040c1a70);pointer-events:none}
+#place,#mapNav,#guide,#tip,#interact,#belt,#ringPad{position:absolute;z-index:2}
+#place{left:max(env(safe-area-inset-left),var(--pad));top:var(--high);text-shadow:0 1px 5px #000,1px 2px 2px #021020;pointer-events:none}
+#placeName{font:800 1.11em var(--serif);color:#ffedc7;letter-spacing:.1em;display:block;margin:.27em .1em}
+#hpLine,#mapHearts,#mapNav,.coins,#belt{display:flex;align-items:center}
+#hpLine{gap:.56em}
+#mapHP{font:800 1.18em Georgia,serif}
+#mapHearts{gap:.11em;filter:drop-shadow(0 2px 3px #010515cf)}
+#mapHearts svg{width:2.03em;height:1.9em}
+#mapNav,#belt{right:max(env(safe-area-inset-right),var(--pad));gap:.62em}
+#mapNav{top:var(--high)}
+#mapNav button,.coins,.runeGuide,.mapPortal,#interact{color:#fff0c1;background:linear-gradient(#1b3145ee,#091421f0);border:1px solid #e0b876b8;border-radius:2em;box-shadow:0 .2em .45em #08041085,inset 0 0 0 2px #0a142609}
+#mapNav button{width:2.7em;aspect-ratio:1}
+.coins{padding:.29em .75em .29em .33em;gap:.5em;font:800 1.14em Georgia,serif}
+.coin{display:inline-grid;place-items:center;width:1.36em;aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#ffef8b,#f19419);border:1px solid #fff2a1;box-shadow:inset 0 0 0 2px #d58d26;color:#ae5c10}
+#belt{bottom:var(--low);gap:.65em}
+#belt button{position:relative;height:clamp(43px,7vmin,84px);aspect-ratio:1;border-radius:50%;border:2px solid #f7cd7b;background:radial-gradient(var(--gem) -60%,var(--edge) 58%,#091429 85%);box-shadow:inset 0 0 0 2px #401f0d,inset 0 0 0 3px #efbd6fbd,0 3px 0 #4e2a13,0 4px 11px #04070fbb;transition:transform .18s}
+#belt svg{width:72%;filter:drop-shadow(0 0 4px var(--gem))}
+#belt button.locked{filter:saturate(.2) brightness(.64)}
+#belt .locked:after{content:"";position:absolute;bottom:7%;right:8%;border:2px solid #fff0ce;width:20%;height:18%;border-radius:2px;background:#18334b}
+#belt .locked:before{content:"";position:absolute;bottom:27%;right:12%;border:2px solid #fff0ce;width:12%;height:12%;border-radius:6px}
+#belt button.lit{border-color:#fffdd4;box-shadow:0 0 0 2px var(--gem),0 0 1.3em var(--gem),inset 0 0 .8em var(--gem);transform:translateY(-7%)}
+#tip,#guide,#interact{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;line-height:1.6;text-shadow:0 2px 2px #000;letter-spacing:.045em}
+#guide,#tip{padding:.44em 2.1em;background:linear-gradient(90deg,transparent,#041124e0 12%,#041124e0 88%,transparent);width:max-content;max-width:94vw;transition:opacity .2s;color:#fff4d8}
+#guide{bottom:calc(var(--low) + .5em);max-width:min(48vw,40em)}
+#tip{top:calc(var(--high) + .8em);z-index:4;opacity:0;max-width:50vw}
+#tip:empty,#guide:empty{opacity:0}
+#tip.show{opacity:1}
+#interact{bottom:calc(var(--low) + 1.15em);pointer-events:auto;min-height:3em;min-width:9em;padding:.55em 1.5em;color:#ffe4a1;box-shadow:0 0 14px #ffb93966,inset 0 0 0 3px #142237;border:2px solid #e9bf73}
+#interact kbd{background:#ffdf9b;color:#242335;border-radius:.27em;font:bold .9em system-ui;padding:.1em .4em;margin-right:.4em;text-shadow:none}
+#directions{pointer-events:none}
+.mapPortal{pointer-events:auto;position:absolute;font-size:.86em;transform:translate(-50%,-50%);padding:.35em .82em;white-space:nowrap;min-height:2.35em;gap:.3em;letter-spacing:.06em;background:#091828d6}
+.mapPortal b{color:#ffe494}
+#ringPad{touch-action:none;display:none;bottom:var(--low);left:max(env(safe-area-inset-left),var(--pad));width:clamp(80px,19vmin,136px);aspect-ratio:1;background:#0b132857;border:2px solid #ffe7bd86;border-radius:50%;box-shadow:inset 0 0 12px #06132366}
+#ringPad span{position:absolute;width:44%;aspect-ratio:1;left:28%;top:28%;border-radius:50%;border:1.6px solid #ffebb3cc;background:radial-gradient(circle at 40% 35%,#7a959fbd,#172538cf);box-shadow:0 2px 10px #0006;pointer-events:none}
+#curtain{z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;background:radial-gradient(ellipse,#17324d,#051122 70%);transition:opacity .22s;color:#ffde99}
+#curtain div{font-size:3.2em;animation:target .8s alternate infinite}
+#curtain strong{font:900 2.1em var(--serif);letter-spacing:.2em}
+#curtain small{color:#a0dce9;font-size:1em;letter-spacing:.2em}
+#curtain.clear{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .22s,visibility 0s .22s}
+#curtain.clear div{animation:none}
+#curtain button{padding:.6em 1em;border:1px solid;border-radius:.55em}
+#inside .itemRows{display:grid;gap:.55em;text-align:left;margin:1em 0}
+.itemRows button{padding:.75em .9em;justify-content:space-between;border-radius:.78em;border:1px solid #ffdf9b80;background:#0b182c7d;text-align:left}
+.itemRows button:disabled{opacity:.6}
+.itemRows label{display:block;color:#bde4ed;font-size:.91em;margin-top:.12em}
+.itemRows b{white-space:nowrap}
+#inside a{color:#ffe3a3}
+@media(hover:hover){#belt button:hover{transform:translateY(-6%) scale(1.07)}.mapPortal:hover,#interact:hover,#mapNav button:hover,.itemRows button:enabled:hover{filter:brightness(1.35)}}
+@media(pointer:coarse),(max-width:760px){#ringPad{display:block}#interact kbd{display:none}}
+@media(max-width:970px),(max-aspect-ratio:6/5){#guide,#interact{bottom:calc(var(--low) + max(62px,10vmin));max-width:86vw}#tip{top:calc(var(--high) + 4.6em);max-width:96vw}#guide{font-size:.96em}#interact{max-width:58vw}#belt{gap:6px}}
+@media(max-aspect-ratio:4/5){#dungeon{--ui:clamp(13px,3.5vw,18px)}#interact,#guide{bottom:calc(var(--low) + max(93px,20vmin))}#belt button{height:clamp(43px,12.2vw,64px)}#mapHP{display:none}#mapHearts svg{width:1.85em}}
+@media(max-width:370px){#belt button{height:40px}#mapNav{gap:.35em}#placeName{font-size:1em}}
+@media(max-height:500px) and (orientation:landscape){#dungeon{--ui:12px;--pad:9px}#mapNav button{width:2.8em}#tip{top:12%}#interact,#guide{bottom:16%;max-width:61vw}#guide{max-width:70vw}#belt button{height:39px}}
+
 </style>
 </head>
 <body>
@@ -373,7 +434,32 @@ li{margin:.52em 0}dialog b{color:#fff0c4}
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21L3 12C-3 4 7 -1 12 6C17 -1 27 4 21 12Z" fill="currentColor"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
 </svg>
-<main id="game">
+<section id="dungeon" aria-label="地下城第一層　潮汐遺跡" hidden>
+  <canvas id="mapCanvas" aria-label="點地面移動，方向鍵或 WASD 走動，E 互動"></canvas>
+  <div class="mapShade"></div>
+  <div id="place">
+    <div id="hpLine"><span id="mapHearts"></span><b id="mapHP"></b></div>
+    <strong id="placeName"></strong>
+  </div>
+  <div id="mapNav">
+    <span class="coins"><span class="coin">✦</span><span id="gold">0</span></span>
+    <button id="mapSound" aria-label="音效"></button>
+    <button id="journal" aria-label="探索手冊" title="探索手冊"><svg class="ico"><use href="#i-help"/></svg></button>
+  </div>
+  <div id="directions"></div>
+  <div id="ringPad" aria-label="移動搖桿"><span></span></div>
+  <div id="belt" aria-label="探索魔法">
+   <button data-rune="flame" aria-label="火焰" title="火焰 · 1" style="--gem:#fe6021;--edge:#501106"><svg viewBox="0 0 50 50"><path d="M25 3Q30 14 17 21Q11 24 11 18C-4 46 25 54 37 42Q51 31 37 13Q37 24 30 24C36 13 28 5 25 3" fill="#ff5b11" stroke="#ffca45" stroke-width="2"/><path d="M25 44C13 36 25 32 27 19Q30 26 28 32L35 27Q37 39 25 44" fill="#fff6a3"/></svg></button>
+   <button data-rune="frost" aria-label="冰橋" title="冰橋 · 2" style="--gem:#2bc7fa;--edge:#002668"><svg viewBox="0 0 50 50"><g stroke="#c6ffff" stroke-width="1.5" fill="#31bafa"><path d="M15 23L25 2L34 23L25 46Z"/><path d="M24 46L10 41L3 22L16 31ZM26 46L38 42L47 23L34 31Z"/></g><path d="M25 3L16 23L25 21L25 45L33 23L25 21Z" fill="#ecffff"/></svg></button>
+   <button data-rune="gust" aria-label="疾風" title="疾風 · 3" style="--gem:#0ad2ae;--edge:#014144"><svg viewBox="0 0 50 50"><path fill="#adffed" d="M6 18C6 -2 53 1 44 19C39 28 16 27 13 33C11 37 30 30 34 35Q37 39 18 46C24 39 14 44 8 41C-7 32 16 23 30 20C52 14 25 7 16 16Q9 24 27 17Q13 30 6 18"/></svg></button>
+   <button data-rune="sun" aria-label="星光" title="星光 · 4" style="--gem:#eab852;--edge:#392353"><svg viewBox="0 0 50 50"><path d="M25 1L29 17L41 8L33 21L49 25L33 29L41 42L29 33L25 49L21 33L9 42L17 29L1 25L17 21L9 8L21 17Z" fill="#ffc247" stroke="#ffeb92"/><path d="M25 2L28 22L47 25L28 27L25 47L22 27L4 25L22 22Z" fill="ivory"/></svg></button>
+  </div>
+  <button id="interact" hidden></button>
+  <div id="tip" role="status" aria-live="polite"></div>
+  <div id="guide"></div>
+  <div id="curtain"><div>✦</div><strong>潮汐遺跡</strong><small>準備探險中</small></div>
+</section>
+<main id="game" hidden>
  <div class="world" id="world">
    <div class="land"></div>
    <div id="field">
@@ -684,6 +770,8 @@ function damage(el,n,color){
   animate(el,[{filter:'brightness(2.7)',translate:'0 -7%'},{translate:'-3% 2%'},{}],240);
 }
 
+const arena=new URLSearchParams(location.search).get('arena')==='1';
+let dive;
 const sandbox=new URLSearchParams(location.search).has('practice');
 const saveKey='bridge-mage-1';
 let prefs={sound:true,wins:0,best:0,learned:false};
@@ -697,6 +785,7 @@ try{
 }catch{}
 if(!g||!Array.isArray(g.hand)||!Array.isArray(g.foes))g=fresh(seed());
 function save(){
+  if(!arena){dive?.persist();return}
   if(!sandbox)try{localStorage.setItem(saveKey,JSON.stringify({version:1,prefs,game:g}))}catch{}
 }
 function soundIcon(){
@@ -709,6 +798,7 @@ function bar(value,max,after=value){
 }
 function stage(){
   $('stage').innerHTML='<strong>'+(g.hard?'困難 ':'')+'第 '+(g.wave+1)+' 波</strong><div class="steps" aria-label="共五波">'+WAVES.map((_,i)=>'<i class="'+(i===g.wave?'now':i<g.wave?'past':'')+'"></i>').join('')+'</div>';
+  if(!arena)$('stage').innerHTML='<strong>'+dive.name()+'</strong>';
   const trio=g.foes.length===3;
   $('enemies').innerHTML=g.foes.map((f,i)=>{
     const x=trio?[18,50,82][i]:[29,71][i];
@@ -755,6 +845,7 @@ function hint(msg='',warn=false){
   let v=g.hand[selected];
   if(!msg){
     if(v)msg=SPELLS[v][2]==='one'?'點選要攻擊的怪物':SPELLS[v][2]==='self'?'拖到法師身上':'拖到任一怪物身上';
+    else if(!arena&&!prefs.learned&&!g.wave&&g.turn===1)msg='把 <b>火球</b> 拖到右側的夜蝠';
     else if(!prefs.learned&&!g.wave&&g.turn===1)msg='把 <b>火球</b> 拖到 <b>霜狼</b> 身上';
     else if(!g.wave&&alive(g).length===1&&g.hand.includes('wind')&&g.foes[alive(g)[0]].hp<=4)msg='用 <b>風刃</b> 擊倒剩下的怪物';
     else if(g.foes.some(f=>f.atk>=10&&f.hp&&!f.frozen))msg='炎龍即將噴火，注意防禦';
@@ -798,6 +889,7 @@ function newGame(hard=false){
   hideSheet();g=fresh(seed(),hard);stage();render(true);
 }
 function finishWave(){
+  if(!arena)return dive.finish();
   if(!outcome(g))return false;
   busy=false;selected=-1;
   if(g.phase==='win')prefs.wins++;
@@ -874,6 +966,7 @@ async function enemyTurn(){
 }
 function hideSheet(){if($('sheet').open)$('sheet').close()}
 function showSheet(mode){
+  if(!arena&&mode==='reset')return dive.panel('retreat');
 
   const btn=(text,action,cls='primary')=>'<button class="'+cls+'" data-do="'+action+'">'+text+'</button>';
   const title=s=>'<h2 id="dialogTitle">'+s+'</h2>';
@@ -889,7 +982,7 @@ function showSheet(mode){
   }else if(mode==='reset'){
     content=title('重新開始？')+'<p>這局的進度和強化會重設。</p>'+btn('取消','close','minor')+btn('重新開始','new')+((prefs.wins||g.hard)?'<div>'+btn(g.hard?'改玩標準':'挑戰困難','switch','minor')+'</div>':'');
   }else{
-    content='<button class="close" data-do="close" aria-label="關閉">'+icon('close')+'</button>'+title('守住五波怪物')+
+    content='<button class="close" data-do="close" aria-label="關閉">'+icon('close')+'</button>'+title(arena?'守住五波怪物':'魔法戰鬥')+
     '<ul><li><b>拖牌到怪物身上</b>，或先點牌，再點怪物。落雷和護盾只要點一下。</li>'+
     '<li>牌角的數字是魔力消耗。<b>每回合回滿 3 點魔力</b>，換上四張手牌。</li>'+
     '<li>怪物頭上的劍是下一擊的傷害。沒牌可出或按下「結束回合」後，怪物依序攻擊。</li>'+
@@ -898,10 +991,11 @@ function showSheet(mode){
     (g.gifts.length?'<div id="boons">'+g.gifts.map(k=>'<p><b>'+GIFTS[k][1]+'</b>　'+GIFTS[k][2]+'</p>').join('')+'</div>':'')+
     '<p>最高守住 '+prefs.best+' 波　·　通關 '+prefs.wins+' 次</p>'+btn('繼續戰鬥','close');
   }
+  if(!arena)content=content.replace(/<p>最高守住.*?<\/p>/,'<p>擊退敵人就能回到原來的位置。</p>');
   $('inside').innerHTML=content;
   $('sheet').showModal();$('sheet').scrollTop=0;
 }
-$('sheet').addEventListener('cancel',e=>{if(g.phase!=='play')e.preventDefault()});
+$('sheet').addEventListener('cancel',e=>{if((!$('game').hidden&&g.phase!=='play')||dive?.locked())e.preventDefault()});
 $('sheet').onclick=e=>{
   const action=e.target.closest('[data-do]')?.dataset.do;
   if(!action)return;
@@ -1002,13 +1096,15 @@ $('enemies').addEventListener('pointerover',e=>{
 });
 $('enemies').addEventListener('pointerout',()=>{if(!drag&&!busy&&selected>=0)indicate(selected)});
 document.addEventListener('keydown',e=>{
-  if($('sheet').open||busy||drag||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  if($('game').hidden||$('sheet').open||busy||drag||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='Escape')select(-1);
   if(/^[1-4]$/.test(e.key))tap(Number(e.key)-1);
 });
-soundIcon();stage();render(true);
+if(arena){$('game').hidden=false;size();soundIcon();stage();render(true);
 if(g.phase!=='play')showSheet(g.phase);
+}else{$('reset').setAttribute('aria-label','撤退');$('reset').title='撤退'}
 
 </script>
+<script src="tide.js"></script>
 </body>
 </html>
