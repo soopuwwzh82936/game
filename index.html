@@ -3,1018 +3,311 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eee0c8">
-  <title>木框天平｜雙城對決</title>
-  <meta name="description" content="看對手的手牌與魔力，猜下一手。組合五種魔法，在雙城之間爭奪戰線。">
+  <meta name="theme-color" content="#071927">
+  <title>木框天平｜三路攻城</title>
+  <meta name="description" content="預判公開的攻勢，配置兩張魔法卡，搶下三路戰線。八回合爭奪八顆星。">
   <link rel="preload" href="./spells-01.webp" as="image" type="image/webp">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23093a42'/%3E%3Cpath d='M20 2L23 16L38 20L23 24L20 38L17 24L2 20L17 16Z' fill='%23f7cd87'/%3E%3Ccircle cx='20' cy='20' r='12' stroke='%23e6be79' fill='none'/%3E%3C/svg%3E">
-  <style>
-*{box-sizing:border-box}
-:root{
-  --ink:#392d21;--muted:#71583b;--metal:#956935;--gold:#f0d195;
-  --serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU","MingLiU",Georgia,serif;
-  --sans:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
-  --spells:url("./spells-01.webp");
-  --gap:clamp(11px,1.9vh,18px);
-  --slot-w:clamp(108px,15.8vh,138px);
-  --board-radius:19px;
-  color-scheme:light;
-}
-html{font-family:var(--sans);background:#e9d8bd;color:var(--ink);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
-body,h1,h2,p{margin:0}
-body{
-  min-height:100vh;min-height:100svh;padding:18px clamp(12px,3vw,25px);
-  display:flex;flex-direction:column;
-  background:
-    radial-gradient(ellipse at 50% 28%,#fff9ea 0%,#f6ecd8 45%,#ebdabd 85%,#dfc9a8);
-  -webkit-tap-highlight-color:transparent;
-}
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
-  background-image:url("data:image/svg+xml,%3Csvg width='174' height='174' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect height='100%25' width='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
-  mix-blend-mode:multiply;
-}
-body:has(dialog[open]){overflow:hidden}
-button{color:inherit;border:none;font:inherit;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
-button:disabled{cursor:default}
-button:focus-visible{outline:3px solid #117984;outline-offset:4px}
-svg{vertical-align:middle;pointer-events:none}
-.defs{position:absolute;width:0;height:0;overflow:hidden}
-.icon{display:block;flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
-.game{width:min(100%,clamp(680px,97svh,828px));position:relative;display:grid;gap:var(--gap);margin:auto;isolation:isolate}
-.topbar,.title-wrap,.controls,.controls button,.hand-top,.legend,.legend span,.hand-top h2,.rules-head,.close-button{display:flex;align-items:center}
-.topbar,.hand-top,.rules-head{justify-content:space-between}
-.title-wrap{gap:10px;white-space:nowrap}
-h1,h2{font-family:var(--serif);font-weight:900}
-h1{font-size:clamp(25px,3.5vh,32px);letter-spacing:.065em;line-height:1.25;color:#3b2c1e;text-shadow:0 1px #fff8e7}
-.brand{width:1.27em;height:1.27em;font-size:clamp(25px,3.5vh,32px);color:#875d29;stroke-width:1.8}
-.score{display:inline-flex;gap:5px;align-items:center;padding-left:14px;border-left:1px solid #b99a68a8;font:650 14px/1.45 var(--sans);color:#6c5537}
-.score b{font:700 18px/1 Georgia,serif;color:#44321e}
-.score i{font:16px Georgia,serif;margin-inline:4px;color:#b7996d}
-.controls{gap:8px}
-.controls button,.close-button{
-  height:38px;min-width:39px;gap:6px;justify-content:center;padding:0 13px;border-radius:11px;
-  border:1px solid #b99966;background:linear-gradient(#fffaf0,#f3e4c9);box-shadow:0 2px 0 #91673236,inset 0 1px 0 white;
-  font:650 14px var(--sans);color:#553c23;transition:box-shadow .16s,transform .16s;
-}
-.controls .icon{font-size:14px}
-.controls #btn-sound,.close-button{padding:0}
-.controls button:active,.close-button:active{box-shadow:inset 0 2px 5px #9e682e45;transform:translateY(1px)}
-.board{
-  border:1px solid #643d1f;position:relative;isolation:isolate;padding:5px;border-radius:var(--board-radius);
-  background:linear-gradient(118deg,#82522c,#c49b62 33%,#744424 64%,#996832);
-  box-shadow:0 3px 0 #60391d,0 12px 22px -12px #543a22a8,inset 0 0 0 1px #edc183;
-}
-.balance{
-  background:linear-gradient(96deg,#f5e8ce,#fff7e8 53%,#f5e8cf);
-  border:1px solid #6f4c29;border-bottom:0;border-radius:calc(var(--board-radius) - 5px) calc(var(--board-radius) - 5px) 0 0;
-  padding:clamp(8px,1.35vh,13px) 4.6% 0;
-}
-.balance-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:700 16px Georgia,var(--sans);line-height:1.5}
-.balance-head b{font:700 13px var(--sans);vertical-align:1px;margin-inline:3px}
-.enemy{color:#a63d31}
-.player{color:#21694e}
-.balance-head .player{text-align:right}
-#turn-badge{font:700 14px/1.6 var(--sans);color:#5d4123;display:flex;align-items:center;gap:10px;letter-spacing:.035em}
-#turn-badge::before,#turn-badge::after{content:"";display:block;width:5px;height:5px;background:#b78c4b;transform:rotate(45deg)}
-.track{height:clamp(45px,6.7vh,56px);position:relative;display:flex;align-items:center;margin-top:-1px}
-.rope-track{
-  flex:1;height:12px;border-radius:8px;
-  background:repeating-linear-gradient(117deg,#fff3d731 0 2px,#3c210613 2.5px 3.5px,transparent 4px 8px),
-             linear-gradient(90deg,#af4533 0%,#d68f6a 31%,#d0ad76 50%,#87ad88 69%,#2d7960);
-  box-shadow:0 0 0 1.5px #79532f,inset 0 2px 3px #35170375,0 2px 2px #fff;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.rope-track i{width:2px;height:8px;border-radius:2px;background:#462a15a1;box-shadow:1px 0 #fffded70}
-.rope-track i:nth-child(3n+1){height:13px;width:3px}
-.rope-track i:is(:first-child,:last-child){width:9px;height:16px;border:1px solid #604926;background:linear-gradient(90deg,#936332,#ffdc8d,#87602e)}
-#knot-marker{
-  display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;
-  width:clamp(33px,5vh,40px);aspect-ratio:1;border-radius:50%;color:#fff9ed;
-  background:radial-gradient(circle at 35% 0%,#ffffff28,transparent 58%),#583a20;
-  border:2px solid #ebc384;box-shadow:0 0 0 1px #6b4724,0 3px 6px #3c1a0f60,inset 0 0 0 2px #0002;
-  font:700 17px Georgia,serif;transition:left .45s cubic-bezier(.19,.9,.32,1.15),background-color .28s;
-}
-#knot-marker[data-side="enemy"]{background-color:#a63d31}
-#knot-marker[data-side="player"]{background-color:#17634f}
-.arena{
-  --wash:transparent;position:relative;overflow:hidden;isolation:isolate;color:#faeed7;
-  border:1px solid #352510;border-radius:0 0 calc(var(--board-radius) - 5px) calc(var(--board-radius) - 5px);
-  background:radial-gradient(ellipse at 50% 10%,#20535a 0,#123e45 32%,#092f37 65%,#09232d 100%);
-  box-shadow:inset 0 3px 9px #060d16ab,inset 0 0 24px #03080f45;
-  padding:clamp(12px,1.8vh,19px) 12px clamp(10px,1.6vh,16px);
-}
-.arena::after{content:"";position:absolute;inset:6px;border:1px solid #ebc48559;border-radius:2px 2px 8px 8px;pointer-events:none}
-.sky,.sky::after,.sky::before{position:absolute;inset:0;pointer-events:none;z-index:-1}
-.sky{
-  background:
-    url("data:image/svg+xml,%3Csvg width='183' height='113' viewBox='0 0 183 113' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23edcf94'%3E%3Ccircle cx='21' cy='61' r='1.2'/%3E%3Ccircle cx='96' cy='16' r='.7'/%3E%3Ccircle cx='167' cy='87' r='.8'/%3E%3Ccircle cx='107' cy='75' r='1'/%3E%3Ccircle cx='8' cy='23' r='.5'/%3E%3Ccircle cx='62' cy='93' r='.8'/%3E%3Ccircle cx='45' cy='29' r='.5'/%3E%3Cpath d='M143 33l.7 3.2L147 37l-3.3.7L143 41l-.7-3.3L139 37l3.3-.8Z'/%3E%3Cpath d='M51 44l.5 2.5L54 47l-2.5.5L51 50l-.5-2.5L48 47l2.5-.5Z'/%3E%3C/g%3E%3C/svg%3E") center center;
-  opacity:.46;
-}
-.sky::before,.sky::after{content:"";inset:50% auto auto 50%;width:132%;height:172%;border-radius:50%;border:1px solid #eac58b57;box-shadow:0 0 0 6px #06343c38,0 0 0 7px #ffd28435,0 0 0 40px #06343c38,0 0 0 41px #ffd28439;transform:translate(-50%,-50%) rotate(-25deg)}
-.sky::after{transform:translate(-50%,-50%) rotate(25deg)}
-.duel{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,42px)}
-.side{display:grid;justify-items:center;gap:7px}
-.side-label{font:700 14px/1.35 var(--serif);letter-spacing:.12em;text-shadow:0 1px 3px #0009;display:flex;align-items:center;gap:8px}
-.side-label::before,.side-label::after{content:"";display:block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.75}
-.foe{color:#ffd0b5}
-.mine{color:#bbefd9}
-.slot{width:var(--slot-w);aspect-ratio:5/7;position:relative;perspective:720px;isolation:isolate}
-.axis{position:relative;display:grid;place-items:center;width:clamp(86px,13vh,125px);aspect-ratio:1;margin-top:24px}
-.axis span{font:italic 400 clamp(23px,3.7vh,34px)/1 Georgia,serif;letter-spacing:.05em;color:#ffe0a3;text-shadow:0 1px 4px #11080673}
-.dial{width:100%;position:absolute;inset:0;color:#e7c98ab3}
-.announce{margin:clamp(9px,1.6vh,15px) auto 0;display:flex;align-items:center;justify-content:center;gap:15px;min-height:24px;padding-inline:4px}
-.announce i{height:1px;position:relative;flex:0 1 12%;background:linear-gradient(to left,#dabb7b9c,transparent)}
-.announce i::after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;background:#e1bc79;transform:rotate(45deg)}
-.announce i:last-child{transform:rotate(180deg)}
-#result-banner{font:550 clamp(14px,1.84vh,16px)/1.5 var(--sans);text-align:center;color:#fff2d9;letter-spacing:.03em;text-wrap:balance;flex:0 0 auto;max-width:88%}
-.hand-top{margin:3px 2px clamp(8px,1.3vh,14px)}
-.hand-top h2{font-size:clamp(18px,2.5vh,22px);gap:7px;letter-spacing:.06em}
-.hand-top h2 .icon{color:#80572d;stroke-width:1.6}
-.legend,.legend span{gap:5px}
-.legend{font:600 13px var(--sans);color:#685033}
-.legend .arrow{width:16px;color:#9e7e54}
-.legend span .icon{width:15px;color:#74532a;stroke-width:1.9}
-.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.8vw,17px);align-items:start}
-
-/* All six paintings share one 3 x 2 texture. Keep a small inset to avoid adjacent artwork. */
+<style>
 .wind{--x:.2%;--y:.4%;--light:#8ffaff;--base:#092e37;--ribbon:#134654}
 .fire{--x:50%;--y:.4%;--light:#ffc275;--base:#391911;--ribbon:#742d17}
 .mirror{--x:99.8%;--y:.4%;--light:#a4d4ff;--base:#101f40;--ribbon:#244777}
 .thunder{--x:.2%;--y:99.6%;--light:#e7b6ff;--base:#2b163f;--ribbon:#563369}
 .crystal{--x:50%;--y:99.6%;--light:#96f7ce;--base:#092e25;--ribbon:#125344}
-.reverse{--x:99.8%;--y:99.6%;--base:#061c2b}
-.texture{background-image:var(--spells);background-repeat:no-repeat;background-size:302.6% 201.73%;background-position:var(--x) var(--y);background-color:var(--base)}
-.card,.empty{
-  --radius:clamp(10px,1.8vh,15px);position:relative;border-radius:var(--radius);display:block;isolation:isolate;
-  -webkit-user-select:none;user-select:none;container-type:inline-size;
-}
-.card{
-  overflow:hidden;background:var(--base);color:#fff8dc;
-  border:2px solid #deb778;box-shadow:0 0 0 1px #4a2d18,0 3px 0 #62452c,0 9px 14px -5px #36200d87;
-  font-family:var(--serif);text-align:center;
-}
-.hand .card{width:100%;aspect-ratio:1/1.275;transition:transform .21s ease,box-shadow .21s,filter .21s}
-.slot .card,.empty{height:100%;width:100%;--radius:10px}
-.slot .card{box-shadow:0 0 0 1px #644c31,0 7px 12px #0007}
-.card::before{content:"";position:absolute;inset:3px;z-index:2;border:1px solid #ffe4a494;border-radius:calc(var(--radius) - 5px);pointer-events:none}
-.card::after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
-  background:linear-gradient(110deg,transparent 30%,#fff5c63b 46%,#fff9ce69 50%,#ffdd9226 55%,transparent 70%);
-  transform:translateX(-120%);
-}
-.art{
-  position:absolute;inset:0 0 auto;aspect-ratio:1;display:block;
-  transition:transform .5s cubic-bezier(.19,.75,.4,1);
-}
-.art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 16px #10080548;background:linear-gradient(to bottom,transparent 57%,var(--base) 100%)}
-.inscription{
-  position:absolute;bottom:0;left:0;right:0;height:40%;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:clamp(1px,1.6cqw,4px);padding:2% 2px 3%;
-  background:linear-gradient(transparent,var(--base) 56%);
-}
-.spell-name{
-  line-height:1.25;font-weight:900;letter-spacing:.14em;text-indent:.14em;font-size:clamp(16px,14cqw,25px);
-  color:#fff6dd;text-shadow:0 1px 4px #000,0 0 9px #0009;display:flex;align-items:center;justify-content:center;
-  gap:clamp(5px,6cqw,12px);width:100%;
-}
-.spell-name::before,.spell-name::after{content:"";width:16%;height:1px;background:linear-gradient(to right,transparent,#ffe4a5d6)}
-.spell-name::after{transform:rotate(180deg)}
-.spell-desc{font:600 clamp(11px,9.2cqw,14px)/1.4 var(--sans);color:var(--light);text-shadow:0 1px 3px #000;white-space:nowrap}
-.crest{
-  position:absolute;display:grid;place-items:center;top:5.5%;left:6%;z-index:1;
-  width:clamp(19px,20cqw,30px);aspect-ratio:1;border-radius:50%;color:#ffebbf;
-  background:radial-gradient(ellipse at 50% 100%,var(--ribbon),#10141d);border:1px solid #e7c68b;
-  box-shadow:0 1px 4px #0007,inset 0 0 0 1px #06080e80;
-}
-.crest .icon{width:65%;height:65%;stroke-width:2}
-.card.reverse{background:radial-gradient(ellipse,#0a2637,#021829 76%)}
-.reverse .texture{position:absolute;top:50%;transform:translateY(-50%);left:0;right:0;aspect-ratio:1;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-.reverse::before{border-color:#edc98cce;background:linear-gradient(125deg,#fedb9836,transparent 38% 70%,#ffda911a)}
-.reverse .finial{position:absolute;left:50%;height:5px;width:5px;transform:translateX(-50%) rotate(45deg);background:#ffda8d;top:7%}
-.reverse .finial:last-child{top:auto;bottom:7%}
-.reverse .finial::before,.reverse .finial::after{content:"";display:block;position:absolute;inset:1px;transform:translate(-8px,8px);background:#e5bb7c}
-.reverse .finial::after{transform:translate(8px,-8px)}
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1.5px dashed #ddcc9d99;background:#021d287a;
-  box-shadow:inset 0 0 24px #0002;color:#e6d6af;font:600 13px var(--sans);letter-spacing:.06em}
-.empty .icon{width:36%;height:auto;aspect-ratio:1;stroke-width:1.15;opacity:.9;color:#cdbb93}
-@media(hover:hover){
-  .controls button:hover,.close-button:hover{background:#fffaf0;box-shadow:0 3px 6px #97673542;transform:translateY(-1px)}
-  .hand .card:enabled:hover,.hand .card:focus-visible{z-index:2;transform:translateY(-7px);box-shadow:0 0 0 1px #533918,0 3px 0 #5e361c,0 7px 16px -7px var(--ribbon),0 14px 16px -4px #33190466}
-  .hand .card:enabled:hover .art,.hand .card:focus-visible .art{transform:scale(1.055)}
-  .hand .card:enabled:hover::after,.hand .card:focus-visible::after{animation:sheen .72s ease-out}
-}
-.hand .card:enabled:active{transform:translateY(-2px) scale(.98);transition-duration:.08s}
-.hand .card:disabled{filter:brightness(.76) saturate(.8)}
-.hand .card.dealt{animation:deal .24s ease-out}
-.slot .reveal{animation:reveal .32s cubic-bezier(.18,.77,.38,1) both}
-.slot .reveal::after{animation:sheen .68s .12s ease-out}
-.slot .cast{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--light);overflow:visible;filter:drop-shadow(0 0 4px currentColor)}
-.cast .trace{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.2;stroke-dasharray:1;animation:trace .66s ease-out both}
-.cast .glint{fill:#fff9da;transform-box:fill-box;transform-origin:center;animation:glint .62s ease-out both}
-.cast .shard{transform-origin:50% 85%;fill:currentColor;animation:shard .64s ease-out both}
-.slot .sparkle{position:absolute;inset:-10%;z-index:-1;border-radius:40%;background:radial-gradient(ellipse closest-side,var(--light),transparent);animation:burst .85s ease-out both;pointer-events:none}
-@keyframes deal{from{transform:translateY(9px);opacity:.7}to{transform:translateY(0);opacity:1}}
-@keyframes sheen{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
-@keyframes reveal{0%{transform:rotateY(-88deg) scale(.96)}75%{transform:rotateY(5deg) scale(1.025)}100%{transform:none}}
-@keyframes trace{0%{stroke-dashoffset:1;opacity:0}20%{opacity:.98}75%{stroke-dashoffset:-.5}100%{opacity:0;stroke-dashoffset:-1}}
-@keyframes shard{0%{transform:scaleY(.15);opacity:0}38%{opacity:.65}100%{transform:scaleY(1.14);opacity:0}}
-@keyframes glint{0%{transform:scale(.1);opacity:0}35%{opacity:1}100%{transform:scale(1.7) rotate(45deg);opacity:0}}
-@keyframes burst{0%{transform:scale(.6);opacity:0}42%{transform:scale(1.56);opacity:.78}100%{transform:scale(1.8);opacity:0}}
+*{box-sizing:border-box}
+:root{--serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC",PMingLiU,Georgia,serif;--sans:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;--gold:#ffdda0;--aqua:#83f1ef;--unit:min(1vw,1.82svh);color-scheme:dark}
+body,h1,h2,h3,p{margin:0}body{background:#071622;color:#fff5de;font:600 15px/1.4 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.defs{width:0;height:0;position:absolute;overflow:hidden}
+.icon{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;vertical-align:middle}
+button{font:inherit;color:inherit;padding:0;cursor:pointer;touch-action:manipulation;background:none;border:none;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:.4em;-webkit-tap-highlight-color:transparent}
+button *{pointer-events:none}button:focus-visible,summary:focus-visible{outline:3px solid #ffda81;outline-offset:3px}
+button:disabled{color:#89949e;cursor:default}button:enabled:hover{filter:brightness(1.13)}
+#game{height:100svh;min-height:548px;position:relative;isolation:isolate;overflow:hidden;--fz:clamp(13px,1.13vw,19px);font-size:var(--fz);container-type:size;user-select:none}
+.land{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#04132295,transparent 18%,transparent 60%,#03112214 65%,#03101e77 79%,#030d17d8 100%),linear-gradient(90deg,#07131fd9,transparent 26%,transparent 74%,#051622c7),url(pass.jpg) center / 100% 100% no-repeat}
+header{position:absolute;z-index:5;top:0;left:0;width:100%;display:flex;align-items:center;padding:2.7cqh 3.15cqw;gap:1.2cqw;pointer-events:none}
+header>*{pointer-events:auto}h1,.tools,#mode{display:flex;align-items:center}
+h1{font:900 clamp(20px,2.1cqw,38px)/1 var(--serif);letter-spacing:.11em;text-shadow:0 2px 5px #000;gap:.38em}
+h1 .icon{color:var(--gold);filter:drop-shadow(0 2px 2px #0c1c1a);width:1.23em;height:1.23em}
+.tools{margin-left:auto;gap:.6cqw}
+.tools button,#mode,#hold,.orders>div button{min-height:clamp(34px,3cqw,54px);min-width:clamp(34px,3cqw,54px);border-radius:9px;background:linear-gradient(#1d3245ed,#081c2bea);border:1px solid #f9dd9e5e;box-shadow:inset 0 1px #fcebc420,0 3px 10px #030f1b38;color:#fff1cb;font-size:.96em}
+.tools button:last-child,#mode{padding:0 .85em}
+#mode{font-size:.92em;border-radius:20px;min-height:2.25em;color:var(--gold)}#mode .icon{width:1em}
+.star{font-family:Georgia,serif;color:#ffda7a;text-shadow:0 1px 2px #794311,0 0 8px #ffc24970}
+.blue{color:#80f6ec}.red{color:#ffa39a}
+#score,#goal{position:absolute;top:40%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:3;text-shadow:0 2px 4px #0009}
+#score{gap:3.4cqh;left:0;width:18.3%;pointer-events:none}
+.team{display:flex;align-items:center;gap:.7em;padding:.75em 0 .75em 2.9cqw;background:linear-gradient(90deg,var(--bg),#061827de 70%,transparent);position:relative}
+.team:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#e8c47b99,transparent) top/100% 1px no-repeat,linear-gradient(90deg,#e8c47b99,transparent) bottom/100% 1px no-repeat}
+.team.foe{--bg:#671c16e8;--tone:#b4442b}
+.team.us{--bg:#074445ed;--tone:#0b7779}
+.team svg{color:var(--tone);width:2.5em;filter:drop-shadow(0 2px 2px #0007)}
+.team>div{display:grid;line-height:1.15;gap:.3em;letter-spacing:.07em}
+.team b{font:bold 1.65em/1 Georgia,serif;letter-spacing:0;white-space:nowrap}
+.team b span{font-size:.79em}.team small{font:500 .65em var(--sans);color:#dbddd9}
+.team em{color:var(--gold);font-style:normal}
+#goal{right:1%;width:16.5%;text-align:center;padding:2em 0;line-height:1.55;align-items:center;pointer-events:none}
+#goal:before{content:'';z-index:-1;position:absolute;inset:-12% -20%;background:radial-gradient(ellipse closest-side,#061427ed,#051423a6 68%,transparent)}
+.round{font-size:1em;color:#fff4d7;letter-spacing:.08em}
+.round b{font:700 1.55em Georgia}
+.quest{font:900 1.55em var(--serif);color:var(--gold);margin:.7em 0 .3em}
+#goal p{font-size:.96em;font-weight:500}#goal p+p{margin-top:.8em}
+.next{padding:.5em 0 0;border-top:1px solid #e2ce9955;margin-top:.85em;color:#f1d59b}
+#perks{display:flex;gap:.65em;margin-top:.6em;font-size:.83em;color:#b1fcff;pointer-events:auto}
+#perks:empty{display:none}
+#board,#paths,.seams{position:absolute;inset:0;pointer-events:none}
+.seams{inset:16.3% 0 32%;background:linear-gradient(180deg,#27182728,#00122747 40%,#06183366);clip-path:polygon(32% 0,68% 0,87% 100%,13% 100%)}
+.seams i{position:absolute;top:0;bottom:-2%;width:2px;left:44%;background:linear-gradient(transparent,#fcdfaeab,transparent);transform:skewX(-9deg);transform-origin:top}
+.seams i+i{left:56%;transform:skewX(9deg)}
+.lane{position:absolute;top:16.5%;height:50%;left:calc(50% + var(--j)*17.75%);width:17.7%;transform:translateX(-50%);pointer-events:auto;isolation:isolate;display:block;overflow:visible;--emerald:#92fff2;--tone:#effcff}
+.lane.gold{--tone:#ffe4a1}
+.ribbon{position:absolute;inset:0 -10%;clip-path:polygon(calc(19% - var(--j)*16%) 0,calc(81% - var(--j)*16%) 0,calc(95% + var(--j)*4%) 100%,calc(5% + var(--j)*4%) 100%);background:transparent;z-index:-1}
+.gold .ribbon{background:linear-gradient(transparent,#ffad2d33 25%,#ffb3485c 53%,#ffb34719 90%,transparent)}
+.lane.ghost .ribbon,.lane.targeted:hover .ribbon{background:linear-gradient(transparent,#70ffd549 65%,#64eff461)}
+.monster,.socket{position:absolute;left:50%;transform-origin:center;display:flex;align-items:center;justify-content:center;gap:.38em;color:white;border-radius:10%;box-shadow:0 2px #5a321c,0 4px #dfb068,0 6px #251b19,0 12px 15px #020b17a8;isolation:isolate;will-change:transform}
+.monster{top:19%;left:calc(50% - var(--j)*16%);width:min(10.2cqw,19cqh);height:29%;border:2px solid #f2b581;background:#331619;transform:translate(-50%,-50%) perspective(38cqh) rotateX(26deg) rotateZ(calc(var(--j)*4deg))}
+.beast,.socket .art{position:absolute;inset:1px;border-radius:9%;z-index:-1}
+.beast{background:url(monsters.jpg) no-repeat;background-size:203% 203%;box-shadow:inset 0 0 0 2px #36171d, inset 0 -2.3em 1.1em -1em #240f16b5}
+.m1{background-position:0 0}.m2{background-position:100% 0}.m3{background-position:0 100%}.m4{background-position:100% 100%}
+.monster span,.filled span{position:absolute;bottom:4%;left:9%;font:900 1.08em var(--serif);letter-spacing:.1em;text-shadow:0 2px 2px #000,0 0 4px black}
+.monster b,.socket b{position:absolute;bottom:-5%;right:-7%;font:800 clamp(15px,1.4cqw,28px)/1.1 var(--sans);letter-spacing:-.04em;background:linear-gradient(#bd4a33,#6c1b17);border:1.5px solid #ffe3b1;border-radius:.52em;padding:.21em .37em .25em;box-shadow:0 2px 4px #18080883;color:#fff2db}
+.clear{background:#171a2669;color:#ffe0cda8;border:2px dashed #eed2ac8c;box-shadow:inset 0 3px 8px #0b11195c}
+.clear .beast{display:none}.clear span{position:static;text-shadow:none}
+.progress{position:absolute;top:50%;left:50%;width:79%;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;color:var(--tone);gap:.34em}
+.route{font:900 1.11em/1.4 var(--serif);letter-spacing:.15em;text-shadow:0 1px 2px #000,0 0 4px #172031,0 0 8px #040715}
+.gold .route{letter-spacing:.08em;padding:0 .65em;color:#fff3c6;background:linear-gradient(90deg,transparent,#603713dc 15%,#603713dc 85%,transparent)}
+.ticks{width:100%;display:flex;align-items:center;justify-content:space-between;position:relative;height:.65em}
+.ticks::before{content:"";position:absolute;z-index:-1;left:1%;right:1%;height:4px;background:#122535;box-shadow:0 0 0 1px #deb374,0 2px 4px #0006}
+.ticks i{width:clamp(6px,.64cqw,12px);aspect-ratio:1;transform:rotate(45deg);background:#193042;border:1px solid #ffe1a2;box-shadow:0 1px 3px #000b}
+.ticks i.red{background:#fa7456}.ticks i.blue{background:#66f8ee}
+.ticks i.pin{transform:rotate(45deg) scale(1.45);background:#fff1ae;box-shadow:0 0 0 2px #7f5025,0 0 12px 3px #ffcb5e}
+.ticks i.pin.blue{background:#89fffc;box-shadow:0 0 0 2px #125665,0 0 11px 4px #23ffed}
+.ticks i.pin.red{background:#ff8b6c;box-shadow:0 0 0 2px #6b2415,0 0 11px 4px #ff592c}
+.value{background:linear-gradient(#183044,#0e1d2d);border:1px solid #cfb988;box-shadow:0 2px 4px #07142788;font:bold 1.14em/1.38 var(--sans);border-radius:20px;min-width:2.3em;padding:0 .52em}
+.value small{font-weight:400;font-size:.85em}
+.socket{background:#0822309c;top:81%;left:calc(50% + var(--j)*10%);width:min(12.45cqw,21cqh);height:29%;transform:translate(-50%,-50%) perspective(48cqh) rotateX(20deg) rotateZ(calc(var(--j)*4.5deg));border:2px dashed #e0faff96;box-shadow:inset 0 4px 14px #091c2fa1,0 2px 1px #ffe9b452}
+.socket .plus{font-size:1.8em;color:#e7ffffb5;transform:rotate(45deg)}
+.socket b{background:linear-gradient(#13766d,#073b43)}
+.targeted .socket{border-color:var(--emerald);background:#0a6c6b99;box-shadow:0 0 18px #2affde7a,inset 0 0 10px #22f9ee73}
+.socket.filled{background:#102130;border:2px solid #83f8da;box-shadow:0 3px #135665,0 5px #eac77a,0 7px #302218,0 12px 15px #09172499}
+.socket.filled .art{box-shadow:inset 0 -2.4em 1.2em -1em #051824f2}
+.ghost .filled{opacity:.82}
+.echo{position:absolute;top:98%;left:calc(50% + var(--j)*10%);transform:translate(-50%);white-space:nowrap;background:#081929d8;color:#ffe4aa;border-radius:.5em;font-size:.9em;padding:1px 7px}
+.echo:empty{display:none}
+.anchored .ticks::before{background:#d4c295}
+.breach .value{border-color:#ffeb88;box-shadow:0 0 10px #ffa323}
+.resolving .monster:not(.clear){animation:strike .85s both}
+.resolving .socket.filled{animation:cast .92s both}
+.resolving .lane::after{position:absolute;top:50%;left:50%;content:'';width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse,#fff,#ffdd8c66 20%,transparent 63%);opacity:0;animation:flash .64s .24s}
+@keyframes strike{35%{translate:0 48%;scale:1.04}100%{translate:0 65%;opacity:0;scale:.7}}
+@keyframes cast{35%{translate:0 -45%;scale:1.1}100%{translate:0 -62%;opacity:.15;scale:.78}}
+@keyframes flash{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}35%{opacity:.86}100%{transform:translate(-50%,-50%) scale(1.18);opacity:0}}
 
-/* Rulebook and replay */
-dialog{
-  max-height:90vh;max-height:90svh;width:min(92vw,484px);border:1px solid #95683d;border-radius:18px;
-  color:var(--ink);background:linear-gradient(140deg,#fffaf0,#f5e8d0);padding:0;
-  box-shadow:0 0 0 3px #efcc8a,0 0 0 5px #74502c,0 18px 58px #0e1c1dd6;
-}
-dialog::backdrop{background:#101b20a6;backdrop-filter:blur(3px)}
-.rules{padding:20px 24px 23px;font-size:14px;line-height:1.75}
-.rules-head{margin-bottom:10px}
-.rules-head h2{font-size:21px;letter-spacing:.05em}
-#spell-guide{border-block:1px solid #c9b18c;margin-block:14px;padding-block:5px}
-.guide-row{display:grid;grid-template-columns:48px 56px 1fr;gap:12px;align-items:center;min-height:64px;padding:7px 0}
-.guide-row+.guide-row{border-top:1px solid #e4d1b1}
-.guide-row .texture{height:48px;width:48px;border-radius:7px;box-shadow:0 0 0 1px #a7824c}
-.guide-title{display:flex;flex-direction:column;gap:2px}
-.guide-title b{font:900 17px/1.4 var(--serif)}
-.guide-title small{display:flex;align-items:center;gap:3px;font-size:12px;color:#745324}
-.guide-title .icon{width:13px;height:13px}
-.guide-row p{font-size:14px;line-height:1.55}
-.rule-note{color:#71502c;font-size:13px}
-#end-overlay{max-width:330px}
-.outcome{text-align:center;padding:30px 24px}
-.outcome-sign{position:relative;display:grid;place-items:center;border-radius:50%;width:54px;height:54px;background:var(--tone);margin:0 auto 15px;box-shadow:0 0 0 2px #f5dfaa,0 0 0 3px #9c784b}
-.outcome-sign .icon{color:#ffe9b9;width:34px;height:34px}
-.outcome h2{color:var(--tone);font-size:27px;letter-spacing:.05em}
-.outcome p{font:500 15px/1.65 var(--sans);margin:10px 0 20px}
-#btn-play-again{display:block;width:100%;background:#155146;color:#fff6e0;border:1px solid #103829;border-radius:10px;padding:12px;font-weight:700;box-shadow:0 2px 0 #102f23}
-#btn-play-again:hover{background:#206055}
-@media(min-width:701px) and (max-height:680px){
-  :root{--slot-w:98px;--gap:10px}
-  .game{width:min(100%,625px)}
-  body{padding-block:10px}
-  .arena{padding-block:10px}
-  .announce{margin-top:6px}
-  .balance{padding-top:6px}
-  .hand-top{margin-bottom:6px}
-  .hand .card{aspect-ratio:1/1.23}
-}
-@media(max-width:700px){
-  :root{--gap:16px;--slot-w:clamp(90px,26vw,132px)}
-  body{padding-block:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-bottom))}
-  .controls{gap:6px}
-  .controls button{font-size:13px;min-width:36px;gap:5px;padding:0 10px}
-  .title-wrap{gap:7px}
-  .brand{font-size:22px}
-  h1{font-size:24px}
-  .score{gap:3px;padding-left:9px;font-size:12px}
-  .score b{font-size:15px}
-  .score i{margin-inline:1px}
-  .balance{padding-inline:6%}
-  .hand{gap:10px}
-  .hand .card{aspect-ratio:1/1.38}
-  .inscription{height:41%}
-  .hand-top h2{font-size:18px}
-  .arena{padding-block:18px 14px}
-  .duel{gap:4.5vw}
-  .axis{width:18vw}
-  .axis span{font-size:4.8vw}
-  #result-banner{font-size:14px;max-width:100%;letter-spacing:0}
-  .announce{gap:7px;margin-top:11px}
-  .announce i{display:none}
-}
-@media(max-width:540px){
-  :root{--gap:15px;--board-radius:16px}
-  .game{max-width:465px}
-  .title-wrap{display:grid;grid-template-columns:auto 1fr;column-gap:7px;row-gap:1px}
-  .brand{grid-row:1/3;font-size:26px}
-  h1{font-size:22px}
-  .score{grid-column:2;padding:0;border:0;gap:4px;font-size:12px}
-  .score i{font-size:13px;margin-inline:3px}
-  .score b{font-size:14px}
-  .controls button{padding:0 8px;gap:4px}
-  .controls .icon{width:16px;height:16px}
-  .balance{padding:10px 6.2% 0}
-  .balance-head{font-size:15px}
-  .balance-head b{font-size:12px;margin:0}
-  .track{height:48px}
-  .rope-track{height:10px}
-  .rope-track i{height:7px}
-  .rope-track i:nth-child(3n+1){height:11px}
-  #knot-marker{width:33px;font-size:16px}
-  #turn-badge{font-size:13px;gap:6px}
-  .board{padding:4px}
-  .arena{padding-inline:9px}
-  .duel{gap:4.3vw}
-  .slot{aspect-ratio:1/1.46}
-  .axis{width:16.5vw}
-  .side-label{font:650 13px var(--sans)}
-  .empty{font-size:12px}
-  .announce{min-height:40px;margin-top:8px}
-  .hand-top{margin:5px 1px 11px}
-  .hand-top h2{gap:5px;font-size:17px}
-  .legend,.legend span{gap:3px}
-  .legend{font-size:11.5px}
-  .legend .arrow{width:12px}
-  .legend span .icon{width:13px}
-  .hand{gap:clamp(5px,1.8vw,9px)}
-  .hand .card{aspect-ratio:1/1.55;min-height:118px}
-  .card{--radius:9px;border-width:1.5px}
-  .card::before{inset:2px}
-  .crest{left:6%;top:4%;width:20px}
-  .inscription{height:42%;gap:3px;padding:0 2px 5%}
-  .spell-name{font-size:clamp(15px,4.15vw,19px);line-height:1.32}
-  .spell-name::before,.spell-name::after{width:11%}
-  .spell-desc{font-size:clamp(10.5px,2.87vw,12.5px);line-height:1.35}
-  .guide-row{grid-template-columns:40px 47px 1fr;gap:9px;min-height:57px}
-  .guide-row .texture{width:40px;height:40px}
-  .guide-row p,.rules{font-size:13px}
-  .rules{padding:16px}
-}
-@media(max-width:389px){
-  body{padding-inline:10px}
-  .title-wrap{column-gap:4px}
-  h1{font-size:20px}
-  .brand{font-size:21px}
-  .controls{gap:5px}
-  .controls button{font-size:13px;padding:0 7px;gap:3px}
-  .controls button:not(#btn-sound) .icon{display:none}
-  .hand-top h2{font-size:15px}
-  .hand-top h2 .icon{width:17px}
-  .legend{font-size:11px}
-  .legend span:last-child .icon{display:none}
-  .legend .arrow{width:10px}
-  .side-label{font-size:12px}
-  .arena{padding-inline:6px}
-  #result-banner{font-size:13px}
-  .hand .spell-desc{font-size:10.5px}
-  .hand .crest{width:17px}
-  .duel{gap:3.3vw}
-}
-@media(max-width:350px){
-  .brand,.hand-top h2 .icon{display:none}
-  .title-wrap{display:flex;align-items:start;flex-direction:column;gap:0}
-  .hand{gap:5px}
-  .hand .spell-desc{font-size:10px}
-  .hand .inscription{height:44%}
-  .legend,.legend span{gap:2px}
-}
-@media(max-width:540px) and (max-height:625px){
-  :root{--gap:10px;--slot-w:clamp(90px,24vw,105px)}
-  body{padding-block:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
-  .arena{padding-block:13px 10px}
-  .balance{padding-top:7px}
-  .track{height:43px}
-  .announce{margin-top:6px}
-  .hand-top{margin-block:3px 8px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .slot .cast,.slot .sparkle{display:none}
-  .hand .card:enabled:hover,.hand .card:enabled:hover .art,.hand .card:focus-visible{transform:none}
-}
+.command{position:absolute;inset:68.5% 0 0;pointer-events:none}
+#callout{position:absolute;left:50%;transform:translate(-50%,-50%);top:11%;width:max-content;max-width:80%;text-align:center;padding:.4em 2em;background:linear-gradient(90deg,transparent,#051525eb 8%,#051525ee 92%,transparent);text-shadow:0 1px 4px #000;font-size:1.04em}
+#callout b{color:var(--gold)}#callout i{display:inline-block;width:1px;height:.85em;margin:0 1em;background:#f8db938c;vertical-align:middle}
+.kit{position:absolute;inset:22% 0 3%;display:grid;grid-template-columns:22% 56% 22%;align-items:center;justify-items:center}
+.kit button{pointer-events:auto}
+.supply,.orders{display:flex;flex-direction:column;gap:1.7cqh;align-items:center;justify-content:center}
+#mana{text-align:center;font-weight:600;text-shadow:0 2px 5px #000;font-size:1.1em;white-space:nowrap}
+#mana b{font:800 1.55em Georgia;color:#b7f9ff}#mana small{color:#deeaf3}
+#mana>div{display:flex;gap:.58em;margin:.45em 0 .12em}
+#mana i{display:inline-block;width:.98em;aspect-ratio:1;border:1px solid #c2dce7ad;border-radius:2px;transform:rotate(45deg);background:#05182a}
+#mana .lit{background:conic-gradient(from 45deg,#49d7ff,#0a86ca,#88fbff,#f6feff,#49d7ff);border-color:white;box-shadow:0 0 10px #48daffab,inset 0 0 0 1px #24697c}
+#hold{padding:0 1.15em}
+#hold[aria-pressed=true]{background:#f5d792;color:#342a19}
+#hold:disabled,.orders>div button:disabled{opacity:.48}
+.orders{width:clamp(146px,15cqw,256px);gap:.95cqh}
+.orders>div{display:flex;width:100%;gap:.4em}.orders>div button{flex:1;font-size:.93em;gap:.22em;white-space:nowrap}
+#confirm,.primary{background:linear-gradient(169deg,#ffedb9,#edc17a 69%,#d49b53);border:1px solid #fff1c6;box-shadow:inset 0 0 0 3px #e1aa5a,inset 0 0 0 4px #ffe6ba,0 3px #82481f,0 7px 14px #0a131c7d;color:#362410;border-radius:11px;width:100%;min-height:clamp(44px,7.6cqh,90px);font-size:1.26em;font-weight:800}
+#confirm:disabled{filter:saturate(.55)}
+#cards{display:flex;align-items:center;justify-content:center;gap:min(1.1cqw,1.9cqh);perspective:1100px;width:100%;height:100%;min-height:0}
+.spell{position:relative;isolation:isolate;width:min(10cqw,15.4cqh);height:92%;max-height:15.6cqw;border:2px solid #e6c888;border-radius:9% / 6%;background:var(--base);box-shadow:0 2px #371e0f,0 4px #c39855,0 6px #422916,0 9px 14px #0008;transition:transform .17s,box-shadow .15s;transform:translateY(calc((var(--d) - 1)*.72cqh)) rotateZ(calc(var(--n)*2.2deg));touch-action:none;container-type:inline-size;align-items:flex-end;cursor:grab}
+.art{display:block;background-color:var(--base);background-image:url(spells-01.webp);background-size:302.6% 201.73%;background-position:var(--x) var(--y);background-repeat:no-repeat}
+.spell>.art{position:absolute;inset:0 0 30%;z-index:-2;border-radius:9% 9% 0 0;mask-image:linear-gradient(#000 64%,transparent)}
+.spell::after{content:'';position:absolute;inset:3px;border-radius:inherit;border:1px solid #fad58a7a;z-index:-1}
+.spell::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 12px #0009;z-index:-1}
+.spell .caption{display:flex;flex-direction:column;align-items:center;justify-content:center;height:49%;width:100%;line-height:1.2;gap:.2cqh;text-shadow:0 2px 3px #000;padding-bottom:.5cqh}
+.spell strong{font:900 clamp(16px,17cqw,30px)/1.25 var(--serif);letter-spacing:.12em;margin-left:.12em}
+.spell .caption b{color:var(--light);font-size:clamp(12px,12.5cqw,20px)}
+.spell small{font-size:clamp(10px,10.6cqw,17px);color:#ede9de;margin-top:.3cqh;white-space:nowrap}
+.cost{position:absolute;top:-4%;left:-7%;display:grid;place-items:center;font:bold clamp(16px,16cqw,28px) Georgia;border-radius:50%;width:1.63em;height:1.63em;color:white;background:radial-gradient(circle at 40% 10%,#86e3ff,#186792 52%,#06253d);border:2px solid #ffe4a7;text-shadow:0 1px 3px #032d3b;box-shadow:0 2px 4px #050a14ab}
+.discount{background:radial-gradient(#83ffc4,#08663f)}
+.enhanced:after{border-color:var(--light);box-shadow:0 0 6px var(--light)}
+.dim{filter:saturate(.4) brightness(.77);cursor:default}
+.lock{background:#061421ef;padding:.24em .62em;border-radius:.4em;border:1px solid #e9c88e9c;position:absolute;top:30%;font-size:clamp(11px,11cqw,18px);color:#fff}
+.lock:empty{display:none}
+@media(hover:hover){.spell:not(.dim):hover{z-index:2;transform:translateY(-1.4cqh) scale(1.055)}}
+.spell.picked:not(.floating){transform:translateY(-2cqh) scale(1.04);z-index:3;border-color:#abfff0;box-shadow:0 0 0 2px #f3ffff,0 0 22px #46ffec}
+.floating{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-78%) rotate(-6deg);width:clamp(72px,10vw,145px);height:auto;aspect-ratio:.72;opacity:.9}
+.floating .caption{height:auto;padding:5px}
+#sheet{background:linear-gradient(135deg,#1b3443,#0a1e2c 77%);border:1px solid #e9cd97b5;color:#fff3d8;border-radius:18px;width:min(94vw,540px);max-width:96vw;padding:0;max-height:89svh;box-shadow:0 16px 72px #020913b8;overscroll-behavior:contain;line-height:1.62;user-select:text;margin:auto}
+#sheet::backdrop{background:#02121db3;backdrop-filter:blur(5px)}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#162f3e;padding:15px 22px;border-bottom:1px solid #f0cb812e;z-index:1}
+h2{font:900 24px var(--serif);letter-spacing:.06em;color:#ffe1a6}
+.dismiss{width:32px;height:32px}
+.content{padding:18px 22px 24px}
+.content p{font-weight:450;color:#ebeee8}p+p{margin-top:.75em}
+.content b,h3,.lead{color:var(--gold)}
+.content h3{font-size:18px;margin:18px 0 6px}
+.content button{min-height:42px;margin:8px 0;border-radius:8px;width:100%}
+.content .primary{font-size:17px;min-height:46px;margin-top:20px}
+.content .choice,.action,.talent{border:1px solid #d8c3965c;background:#2541507d;color:#fff3d8}
+.content .current,.content :is(.choice,.talent,.action):hover{border-color:#ffd791;background:#394f55}
+.content .choice{flex-direction:column;font-size:13px;gap:.25em;padding:10px 0}
+.choice b{font-size:18px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.talent{padding:12px;gap:14px;text-align:left}
+.talent span{flex:1}.talent b{display:block;font-size:17px}
+.talent .art,.spellrow .art,.talent>.icon:first-child{width:45px;height:45px;border-radius:7px;flex:none}
+.line,.spellrow{display:flex;align-items:center;gap:12px;padding:.7em 0;border-bottom:1px solid #ffefc421;font-size:.93em}
+.line{justify-content:space-between}
+.spellrow b{flex:none}.spellrow span{font-weight:400}
+.spellrow:last-of-type{margin-bottom:16px}
+summary{cursor:pointer;color:#ffe2ad;font-size:1.02em;padding:12px 0;line-height:1.8}
+details{border-bottom:1px solid #c7dbea52}
+details p{font-size:14px;padding:10px 0}
+.tally{text-align:center;font-size:1.5em;margin-bottom:10px}
 
-/* Public hands, energy, pre-play tools */
-#tactics-game{display:flex;flex:1;flex-direction:column;justify-content:center;min-width:0;font-family:var(--sans);color:var(--ink)}
-:root{--gap:clamp(8px,1.4vh,15px);--slot-w:clamp(88px,13.4vh,134px)}
-body{padding-block:clamp(9px,1.9vh,21px)}
-.game{width:min(100%,clamp(610px,94svh,820px))}
-body:has(dialog[open]){overflow:hidden}
-.topbar button,.hand-top button,.opponent-bar button,.footline button,.end-actions button{touch-action:manipulation}
-.score{border-radius:0;box-shadow:none;background:none}
-.score:hover{text-decoration:underline;text-underline-offset:4px}
-.balance{padding-top:8px}
-.track{height:clamp(40px,6vh,53px)}
-#knot-marker{width:clamp(30px,4.55vh,38px)}
-.edge{position:absolute;top:50%;width:8px;height:8px;background:#76532c;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1px #ffebb4;border-radius:1px}
-.left-edge{left:25%}.right-edge{left:75%}
-.edge.lit{background:#ffe7a7;box-shadow:0 0 0 2px #2c785f,0 0 0 5px #ffe8959e}
-.arena{padding:clamp(10px,1.6vh,15px) clamp(15px,3vw,27px) clamp(10px,1.55vh,16px)}
-.opponent-bar,.op-title,.small-hand,.small-pick,.mine-title,.hand-actions,.hand-actions button,.energy,.choose-rival,.footline,.brief,.footline button,.gems,.cost,.collection,.collection strong,.profile-title,.end-actions,.hintline,.forecast-note{display:flex;align-items:center}
-.opponent-bar,.footline,.collection,.profile-title,.hintline,.forecast-note{justify-content:space-between}
-.opponent-bar{padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid #efd39436;gap:8px}
-.op-title,.mine-title,.hand-actions{gap:10px}
-.choose-rival{color:#ffe9ba;font-size:14px;font-weight:700;gap:3px;min-height:29px}
-.choose-rival .icon{width:14px}
-.small-hand{gap:clamp(9px,1.75vw,19px)}
-.small-pick{font-size:14px;font-weight:600;gap:5px;color:#fff0d4;white-space:nowrap;position:relative}
-.tile.texture{width:26px;height:26px;border-radius:6px;box-shadow:0 0 0 1px #e2ba7da6;display:block;flex:none}
-.small-pick.combo{color:#ffe297}
-.small-pick.combo .tile{box-shadow:0 0 0 1.5px #fed489,0 0 9px #fbc25361}
-.small-pick.combo::before{content:"✦";position:absolute;top:-6px;left:-6px;font-size:12px;text-shadow:0 1px 3px #100e08}
-.blocked{opacity:.55;text-decoration:line-through}
-.blocked .tile{filter:grayscale(1)}
-.pull-preview{display:none;align-items:center;justify-content:center;position:absolute;inset:-1px auto -1px -1px;border-radius:6px;background:#f7ecd2;font:750 14px var(--sans);width:28px}
-.preview-on .small-pick:not(.blocked) .pull-preview{display:flex}
-.pull-preview[data-sign="0"]{color:#72502b}
-.energy{gap:6px;font-size:13px;font-weight:650;line-height:1.3;color:#275f68;white-space:nowrap}
-.other-energy{color:#c0ebe7}
-.gems{gap:5px;margin:0 2px}
-.gems i,.cost i{display:block;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;border:1px solid currentColor;opacity:.55}
-.gems .full,.cost i{opacity:1;background:linear-gradient(130deg,#c8fffe 10%,#50bcc6 43%,#28747c 91%);border-color:#2c646a}
-.other-energy .gems .full,.cost i{border-color:#93eee3}
-.mana-count{font:700 13px/1.3 var(--sans)}
-.mine-title h2{white-space:nowrap}
-.waiting{color:#755631;font-size:13px;font-weight:550;border-left:1px solid #bba17b;padding-left:10px;white-space:nowrap}
-.hand-top{margin:1px 1px clamp(7px,1.1vh,12px)}
-.hand-actions button,.footline button,.end-actions button{color:#634528;gap:5px;white-space:nowrap;font-size:13px;font-weight:700;justify-content:center;line-height:1.35}
-.hand-actions button,.end-actions button{min-height:32px;padding:4px 11px;border-radius:9px;border:1px solid #ae8a5a;background:#fffaedbd;box-shadow:0 1px 1px #623b1729}
-.hand-actions button:disabled{opacity:.62;background:#efe3cc;box-shadow:none}
-#anchor[aria-pressed="true"]{color:#fff7dd;border-color:#215752;background:#145557}
-#anchor:enabled:not([aria-pressed="true"]){color:#205346;background:#e0f0e0;border-color:#60917b}
-.hand-actions button:hover:enabled,.end-actions button:hover{box-shadow:0 1px 5px #7044104d}
-.cost{position:absolute;top:6%;right:6%;border-radius:7px;gap:5px;font:750 clamp(12px,9.5cqw,16px)/1.2 var(--sans);background:#071a20e6;padding:3px 7px 3px 5px;border:1px solid #8bddccbf;color:#a3f9db;text-shadow:0 1px 1px #0005}
-.cost i{width:.48em;height:.48em;border-radius:.5px}
-.cost.debit{color:#ffe0a3;border-color:#f3bb79cc}
-.cost.debit i{background:#f3bd74;border-color:#ffe2ab}
-.card.enhanced{border-color:#ffcf73;box-shadow:0 0 0 1.5px #9c590c,0 3px 0 #764513,0 6px 14px -3px #bf6b137a}
-.card.enhanced::before{border-color:#ffdf9dbf}
-.chain-mark,.locked-note{position:absolute;display:block;left:50%;transform:translate(-50%,-50%);padding:2px 9px;white-space:nowrap;font:700 clamp(11px,8cqw,13px)/1.3 var(--sans);border-radius:5px;top:61%;color:#452807;background:linear-gradient(100deg,#edb95f,#ffedaf,#f5be66);box-shadow:0 1px 4px #3017009c}
-.locked-note{top:45%;background:#181b20da;border:1px solid #f8d7a688;color:white}
-.hand .card.locked:disabled{filter:saturate(.4)}
-.card.locked .art{filter:brightness(.56)}
-.footline{min-height:30px;margin-top:8px;gap:8px;font:550 13px/1.42 var(--sans);color:#63492a}
-.footline .brief{gap:6px}
-.brief .icon{width:13px;color:#996725}
-.footline button{min-height:28px;flex:none}
-.footline button:disabled{opacity:.56}
-.footline button:enabled:hover{text-decoration:underline}
-#result-banner{font-size:clamp(14px,1.82vh,16px);line-height:1.42}
-.announce{margin-top:9px}
-.side{gap:5px}
-.side-label{font-size:13px}
-.slot .spell-name{font-size:clamp(15px,15cqw,20px)}
-.slot .spell-desc{font-size:clamp(11px,11cqw,13px)}
-.slot .crest{width:21px}
-.axis{margin-top:22px}
-#tactics-game button:focus-visible{outline-offset:3px}
-#tactics-game .choose-rival:focus-visible{outline-color:#f1d18c}
-/* A single sheet for optional detail. */
-#tactics-game dialog{margin:auto;overscroll-behavior:contain;max-width:min(94vw,510px);max-height:min(92svh,780px);font-family:var(--sans);line-height:1.55}
-#tactics-game dialog:not([open]){display:none}
-#panel .rules{padding-top:0}
-#panel .rules-head{position:sticky;top:0;z-index:5;background:linear-gradient(#fff8e9 85%,#fff8e900);padding-top:14px;padding-bottom:12px;margin-bottom:0}
-#panel h3{font:900 16px/1.5 var(--serif);margin:14px 0 4px}
-#panel .rule-note{margin-top:10px}
-.chain-list,.link-summary{background:#f0e4ca;border-radius:9px;padding:8px 12px;margin-top:10px;color:#583b1e;font-size:13px}
-.chain-list div{display:flex;justify-content:space-between;gap:6px;line-height:1.95}
-.chain-list b{font-weight:650}
-.link-summary{line-height:1.8}
-.forecast-note{margin:14px 0 7px;color:#714b27;font-weight:650;font-size:13px}
-.matrix{table-layout:fixed;width:100%;border-spacing:4px;font-size:14px;text-align:center}
-.matrix th,.matrix td{border-radius:7px;padding:4px 0;vertical-align:middle;text-align:center}
-.matrix th{background:#f2e6ce;font-size:13px;line-height:1.3;white-space:nowrap}
-.matrix td{background:#e9e2d1;font-weight:750;color:#684b27}
-.matrix small{display:block;font-size:11px}
-.matrix td[data-sign="1"]{background:#d3ead9}
-.matrix td[data-sign="-1"]{background:#f5d9c7}
-.matrix .forbidden{opacity:.48}
-[data-sign="1"]{color:#165843!important}
-[data-sign="-1"]{color:#943628!important}
-.key-card{display:flex;align-items:center;flex-direction:column;gap:4px}
-.key-card .tile{width:29px;height:29px}
-.collection{font-size:13px;color:#73532c;margin:5px 0 10px;gap:6px;flex-wrap:wrap}
-.collection strong{gap:5px}
-.profiles{display:grid;gap:8px}
-.profile{border:1px solid #cdb68d;padding:11px;background:#fff8e8;display:grid;grid-template-columns:40px minmax(0,1fr);gap:11px;align-items:center;text-align:left;border-radius:10px;width:100%}
-.profile.selected{border-color:#367267;box-shadow:inset 0 0 0 1px #367267;background:#eef2e4}
-.profile:hover{border-color:#916022}
-.profile-title b{font:900 16px/1.4 var(--serif)}
-.profile-title small{font-size:12px;color:#6d5232}
-.profile-copy{font-size:13px;line-height:1.5;display:block;margin-top:3px}
-.emblem{width:38px;aspect-ratio:1;display:grid;place-items:center;color:#684823;background:#f1dfbf;border-radius:50%;border:1px solid #bd9e68}
-.emblem .icon{width:21px;height:21px}
-.emblem.awarded{background:#143e44;color:#f8db97;box-shadow:0 0 0 2px #e1bc72}
-.emblem.awarded .icon{fill:currentColor}
-.hintline{font-size:13px;margin-bottom:6px}
-.trail{display:block;width:100%;color:#7b5e37}
-.trailbox{padding:6px 10px;border-radius:10px;background:#f3e6c9}
-.log-list details{border-bottom:1px solid #ddc7a2;padding:0 0 3px}
-.log-list summary{display:grid;grid-template-columns:22px 1fr 1fr 54px;align-items:center;min-height:42px;gap:4px;cursor:pointer;list-style:none;font-size:13px}
-.log-list summary::-webkit-details-marker{display:none}
-.log-list summary span:first-child{color:#74552a;font-weight:700}
-.log-list summary b{text-align:right}
-.log-list details[open] summary{font-weight:750}
-.log-list details p{font-size:13px}
-.alternatives{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 9px}
-.alternatives span{font-size:12px;background:#eadcbe;padding:4px 6px;border-radius:6px}
-.alternatives .actual{background:#194748;color:#fff4dc}
-#end-overlay{width:min(90vw,368px)}
-#end-overlay .outcome{padding:23px}
-#end-overlay .outcome-sign{width:45px;height:45px;margin-bottom:11px}
-#end-overlay .outcome p{margin:5px 0 7px}
-#end-summary{font-size:14px;color:#714a26;margin:8px 0 14px}
-.end-actions{gap:8px;margin-top:11px}
-.end-actions button{flex:1;min-height:38px}
-@media(min-width:701px) and (max-height:700px){
-  .game{width:min(100%,605px)}
-  :root{--gap:8px;--slot-w:86px}
-  .arena{padding-block:11px}
-  .opponent-bar{padding-bottom:4px;margin-bottom:5px}
-  .track{height:39px}
-  .hand-top{margin-bottom:6px}
-  .announce{min-height:21px;margin-top:6px}
-  .footline{margin-top:6px}
+@media(max-aspect-ratio:11/10),(max-width:720px) and (min-height:570px){
+#game{min-height:560px;--fz:clamp(12px,3.42vw,18px)}
+.land{background:linear-gradient(180deg,#00101dda 0%,#05122039 15%,transparent 25%,transparent 53%,#07162435 61%,#05152355 73%,#051724de 84%,#051724ee 100%),url(ascent.jpg) top center/100% 84% no-repeat,#102834}
+header{padding:1.35cqh 3cqw;gap:2cqw}
+h1{font-size:clamp(16px,4.6cqw,28px);letter-spacing:.05em;gap:.2em}
+#mode{font-size:.92em;padding:0 .55em;gap:.2em}
+.tools{gap:1.1cqw}.tools button{min-width:31px;min-height:31px;border-radius:7px}
+.tools button:last-child{padding:0 .6em}
+#score{width:100%;top:11.35%;flex-direction:row;justify-content:space-between}
+.team{padding:.37em 2.4cqw .38em 3.2cqw;gap:.45em;background:linear-gradient(95deg,var(--bg),#061827dc);border-radius:0 9px 9px 0}
+.team.us{border-radius:9px 0 0 9px;padding-inline:2.4cqw 3.2cqw;background:linear-gradient(-95deg,var(--bg),#061827dc)}
+.team svg{width:1.9em}
+.team>div{gap:.04em;font-size:.88em}.team b{font-size:1.46em}
+.team em{position:absolute;right:5%;top:5%;font-size:.87em}
+#goal{top:11.35%;left:50%;transform:translate(-50%,-50%);width:44%;padding:0}
+#goal p,.quest,#perks{display:none}
+.round,.next{line-height:1.3;letter-spacing:.03em}
+.round b{font-size:1.2em}
+.next{margin-top:.2em;padding:.15em 0 0;font-size:.89em;border-top:1px solid #ffe1a25c}
+#goal:before{inset:-32% -10%}
+.seams{inset:16% 0 39%;clip-path:polygon(17% 0,83% 0,100% 100%,0 100%);background:linear-gradient(transparent,#0619336e,transparent)}
+.seams i{left:38%;transform:skewX(-4deg)}.seams i+i{left:62%;transform:skewX(4deg)}
+.lane{top:15.7%;height:44.5%;width:31%;left:calc(50% + var(--j)*30.6%)}
+.monster{width:min(20.4cqw,11.8cqh);height:26%;top:17.8%;left:calc(50% - var(--j)*15%)}
+.socket{width:min(24.3cqw,14.5cqh);height:27%;top:81%;left:50%}
+.monster span,.filled span{font-size:clamp(11px,3.1cqw,16px);bottom:6%;left:7%}
+.monster b,.socket b{font-size:clamp(13px,3.45cqw,18px);padding:.18em .31em;bottom:-6%;right:-9%}
+.progress{top:49%;gap:.37em;width:84%}.route{font-size:1.04em}.gold .route{letter-spacing:0}
+.ticks i{width:1.5cqw}.value{font-size:1em}
+.echo{left:50%;top:97%;font-size:.87em}
+.command{inset:61.8% 0 0}
+#callout{top:9%;width:100%;max-width:100%;font-size:1em;padding:.4em .8em;line-height:1.36}
+#callout i{margin:0 .55em}
+.kit{inset:21% 0 max(1.8%,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 4.2cqw}
+#cards{position:absolute;inset:0 0 auto;height:57%;width:100%;gap:1.8cqw}
+.spell{width:min(17.55cqw,11.95cqh);height:95%;max-height:29.5cqw;transform:translateY(calc((var(--d) - 1)*.48cqh)) rotateZ(calc(var(--n)*1.68deg));border-width:1.5px}
+.spell strong{font-size:clamp(13px,20cqw,22px);line-height:1.12}
+.spell .caption{height:51%;gap:.22cqh;padding-bottom:.24cqh;line-height:1.12}
+.spell small{font-size:clamp(9px,14.1cqw,14px);margin:0;letter-spacing:-.04em}
+.spell .caption b{font-size:clamp(10px,16cqw,18px)}
+.spell .cost{left:-8%;top:-6%;font-size:clamp(13px,18cqw,18px);border-width:1px}
+.spell::after{inset:2px}.spell.picked:not(.floating){transform:translateY(-1.1cqh)}
+.supply,.orders{height:37%;gap:.84cqh;flex-direction:column;align-items:center;justify-content:center}
+.supply{width:39%}.orders{width:51%}
+#mana{display:flex;align-items:center;font-size:1em;gap:.74em}
+#mana b{font-size:1.27em}#mana>div{font-size:.7em;margin:0;gap:.48em}
+.orders>div button,#hold{min-width:0;min-height:clamp(26px,4cqh,46px);font-size:1em;border-radius:7px}
+#hold{width:100%}#confirm{min-height:clamp(31px,5cqh,56px);font-size:1.12em}
+#sheet{font-size:14px}.content{padding:14px}.sheetbar{padding:12px 15px}h2{font-size:21px}
 }
-@media(max-width:700px){
-  :root{--slot-w:clamp(82px,24vw,123px);--gap:12px}
-  .arena{padding:12px 14px 10px}
-  .small-hand{gap:12px}
-  .small-pick{font-size:12px;gap:3px}
-  .small-pick .tile{width:21px;height:21px}
-  .pull-preview{width:23px;font-size:12px}
-  .op-title,.mine-title{gap:7px}
-  .energy{gap:4px;font-size:12px}
-  .mana-count{font-size:12px}
-  .gems{gap:4px}
-  .gems i{height:8px;width:8px}
-  .waiting{font-size:12px;padding-left:7px}
-  .hand-top h2{font-size:16px}
-  .hand-actions{gap:7px}
-  .hand-actions button{padding-inline:9px}
-  .announce{min-height:24px;margin-top:9px}
-  .hand .card.enhanced .spell-name{color:#ffdb87}
+@media (max-width:370px) and (orientation:portrait),(max-height:667px) and (orientation:portrait){
+#game{--fz:12px}.tools button:last-child .icon{display:none}
+header{padding:1cqh 2.2cqw}.tools button{min-width:29px;min-height:29px}
+.spell strong{font-size:12px}.spell small{font-size:9px;letter-spacing:-.06em}
+.spell .caption b{font-size:10px}.spell .caption{height:53%;line-height:1}
+.spell .lock{font-size:10px;padding:.1em .3em}
+.team{font-size:.94em}.progress{gap:2px}.socket b,.monster b{font-size:12px}
+.monster span,.filled span{font-size:10px;letter-spacing:0}
+#callout{font-size:11px}.kit{padding-inline:3cqw}
+#mana small{display:none}.supply,.orders{gap:4px}
 }
-@media(max-width:540px){
-  :root{--gap:clamp(8px,1.6svh,15px);--slot-w:clamp(80px,min(25.5vw,13svh),120px)}
-  .arena{padding:11px 12px}
-  .op-title{flex-direction:column;gap:1px;align-items:flex-start}
-  .choose-rival{font-size:13px;min-height:22px}
-  .opponent-bar{margin-bottom:8px;padding-bottom:6px;gap:6px}
-  .small-hand{flex:1;max-width:74%;gap:4px;justify-content:space-evenly}
-  .small-pick{flex-direction:column;gap:2px;font-size:11.5px;line-height:1.25}
-  .small-pick .tile{width:27px;height:27px}
-  .small-pick .pull-preview{inset:0 0 auto;width:100%;height:27px}
-  .other-energy .mana-caption{display:none}
-  .energy{font-size:12px}
-  .gems i{height:7px;width:7px}
-  .mana-count{font-size:11px}
-  .mine-title{gap:6px}
-  .mine-title h2{font-size:15px}
-  .mine-title .mana-caption{display:none}
-  .waiting{font-size:12px}
-  .hand-actions{gap:5px}
-  .hand-actions button{padding:4px 8px;font-size:12.5px;gap:4px;min-height:33px}
-  .hand-actions button .icon{width:14px}
-  .hand-top{margin:0 0 8px}
-  .footline{margin-top:10px;gap:6px;min-height:34px;font-size:12px}
-  .footline button{font-size:12px;gap:3px;min-height:32px}
-  .brief .icon{width:11px}
-  .footline .brief{gap:4px}
-  .cost{font-size:11px;padding:2px 4px;gap:3px;border-radius:5px}
-  .cost i{width:5px;height:5px;border-radius:1px}
-  .chain-mark{top:56%;font-size:10px;letter-spacing:.08em;line-height:1.12;padding:2px 5px}
-  .locked-note{font-size:10px;padding-inline:4px}
-  .side-label{font-size:12px}
-  .side{gap:5px}
-  .announce{min-height:33px;margin-top:6px}
-  #result-banner{font-size:13px;line-height:1.3}
-  .track{height:43px}
-  .slot .spell-desc{font-size:11px}
-  .slot .spell-name{font-size:16px}
-  .slot .crest{width:18px}
-  .profile{padding:9px;grid-template-columns:30px 1fr}
-  .emblem{width:30px}
-  .emblem .icon{width:17px}
-  .profile-title b{font-size:14px}
-  .profile-title small{font-size:11px}
+@media(min-aspect-ratio:1101/1000) and (max-height:569px){
+#game{min-height:316px;--fz:clamp(10px,1.56vw,13px)}
+header{padding:1.8cqh 2cqw}h1{font-size:2.55cqw;gap:.2em}.tools button{min-width:28px;min-height:28px}
+.team{padding:.5em 0 .5em 1.2cqw;gap:.45em}.team svg{width:1.95em}
+#goal{font-size:.93em;width:18%;right:.3%}#goal p+p{margin-top:.35em}.quest{margin:.3em 0 0}
+#score{width:20%}
+.monster b,.socket b{font-size:1.1em}.monster span,.filled span{font-size:1em;left:5%;letter-spacing:0}
+.progress{gap:1px}.progress .value{font-size:1em;line-height:1.15}.route{font-size:1em}
+.ticks i{width:4px}.echo{font-size:.8em}.spell{width:10.2cqw;max-height:none}
+.spell .caption{height:51%;gap:0;line-height:1}.spell strong{font-size:1.12em;line-height:1.12}.spell small{font-size:.79em}
+.spell .caption b{font-size:.9em}.spell .cost{font-size:1.1em}
+#confirm{min-height:9cqh;font-size:1.1em}.orders{width:18cqw}.orders>div button,#hold{min-height:7cqh;min-width:0;font-size:.93em}
+#callout{font-size:1em;padding:.2em 1em}.supply{gap:.8cqh}#mana b{font-size:1.3em}
 }
-@media(max-width:375px){
-  .mine-title{gap:5px}
-  .hand-actions button{padding-inline:7px}
-  .hand-actions .icon,.brief .icon,.footline button .icon{display:none}
-  .waiting{font-size:11px;padding-left:5px}
-  .small-hand{max-width:73%}
-  .choose-rival{font-size:12.5px}
-  #result-banner{font-size:12px}
-  .footline{font-size:11.5px}
-  .hand .card .crest{width:17px}
-  .hand .card .cost{font-size:10.5px}
-  .chain-mark{top:54%}
-  .profile{grid-template-columns:1fr}
-  .emblem{display:none}
-  .profile .awarded+span b::before{content:'★ '}
-  .log-list summary{font-size:12px;grid-template-columns:17px 1fr 1fr 46px}
-  .matrix th{font-size:12px}
-  .matrix td{font-size:13px}
-  .link-summary,.chain-list{padding:7px;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cards .spell.picked{cursor:grabbing}
+.lane:focus-visible{outline-offset:-2px;border-radius:16px}
+.echo{color:#fff2bf}
+#confirm{white-space:nowrap}
+@media(min-aspect-ratio:1101/1000) and (min-height:570px) and (min-width:721px){
+  .kit{bottom:5%}
+  .spell{height:91%}
+  .spell small{font-size:clamp(10px,11cqw,18px)}
 }
-@media(max-width:540px) and (max-height:681px){
-  body{padding-block:7px 10px}
-  :root{--gap:8px;--slot-w:clamp(75px,12.75svh,86px)}
-  .balance{padding-top:5px}
-  .track{height:36px}
-  #knot-marker{width:28px;font-size:14px}
-  .arena{padding:10px 11px 8px}
-  .slot{aspect-ratio:1/1.42}
-  .duel{gap:6vw}
-  .opponent-bar{margin-bottom:4px;padding-bottom:4px}
-  .side{gap:4px}
-  .announce{margin-top:5px;min-height:31px}
-  .hand-top{margin-bottom:6px}
-  .hand .card{aspect-ratio:1/1.46;min-height:108px}
-  .footline{margin-top:6px;min-height:34px}
-  .hand .spell-name{font-size:15px}
-  .slot .spell-name{font-size:14px}
-  .slot .spell-desc{font-size:10px}
-  .hand .chain-mark{top:53%}
-  .empty{font-size:11px}
+@media(max-aspect-ratio:11/10),(max-width:720px) and (min-height:570px){
+  .team em{background:#071f2e;padding:0 .4em;border-radius:4px;right:-10%;top:78%}
+  .us em{left:-10%;right:auto}
+  .spell .cost{left:-4%}
+  .monster span,.filled span{left:6%;letter-spacing:.02em}
 }
-@media(max-width:335px){
-  .hand-actions button{padding-inline:5px;font-size:12px}
-  .cost i{display:none}
-  .hand .spell-desc{font-size:10px}
-  .hand .chain-mark{top:50%}
-  .mine-title h2{font-size:14px}
-  .op-title .mana-count{font-size:10.5px}
+@media (max-aspect-ratio:11/10) and (max-height:559px){
+  #game{min-height:400px;--fz:clamp(10.5px,2.45svh,12px)}
+  .land{background-size:auto,100% 89%,auto}
+  header{padding:.5cqh 2cqw}
+  .tools button{min-height:26px;min-width:26px}
+  .team{padding:.28em 2cqw}.team>div{gap:.05em}
+  .team>div span{font-size:10px}
+  .team svg{width:1.75em}
+  #score,#goal{top:11.9%}
+  .next{margin:0;padding:0;border:0;line-height:1}
+  .lane{height:42%;top:16.7%}
+  .monster{height:25%;width:17cqw;top:16%}
+  .monster span,.filled span{font-size:10px;letter-spacing:0;left:3%}
+  .monster b,.socket b{font-size:10px;padding:.18em .24em;right:-10%}
+  .progress{gap:1px;top:48%}.value{font-size:11px;line-height:1.15}
+  .socket{width:20cqw;height:26%;top:80%}
+  .echo{top:95%;font-size:9px}
+  .command{top:60.5%}
+  #callout{top:8%;font-size:10px;padding:.32em 0}
+  .kit{inset:18% 0 1%;padding:0 2cqw}
+  #cards{height:56%}
+  .spell{max-height:none;width:min(17.5cqw,14cqh);height:94%;border-radius:6px}
+  .spell strong{font-size:11px}
+  .spell .cost{font-size:11px}
+  .spell .caption b{font-size:10px}
+  .spell small{font-size:9px;letter-spacing:-.07em}
+  .spell .caption{height:54%;padding:0 0 2px}
+  #mana small{display:none}
+  .orders,.supply{height:41%;gap:3px}
+  #confirm{min-height:25px;border-radius:6px}
+  #hold,.orders>div button{min-height:23px}
 }
-.mode-button,.revisit{
-  min-height:36px;font-size:13px;font-weight:700;color:#1c5549;
-  background:#e2eee2;border-radius:9px;border:1px solid #8bac97;
-  display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;
+@media(max-height:470px) and (min-aspect-ratio:1101/1000){
+  .kit{bottom:5%}
+  .spell .caption{height:48%}.spell small{letter-spacing:-.06em}
+  .monster b,.socket b{padding:.16em .25em}
+  .monster span,.filled span{left:4%;letter-spacing:0}
+  .progress{top:49%}.progress .value{font-size:.96em}
+  .echo{top:97%;padding:0 4px}
+  .orders>div button .icon{display:none}
 }
-.mode-button{width:100%;margin:12px 0 6px}
-.revisit{margin-top:6px;width:100%}
-.revisit .icon,.mode-button .icon{width:15px;height:15px}
-.mode-button:hover,.revisit:hover{background:#cfe6d4}
-.mode-note{color:#655031;font-size:13px}
-#score-badge.training{color:#1d604e;font-weight:750;gap:4px}
-.training .icon{width:14px;height:14px}
-
-/* Twin citadels. Card slots share a projected ground plane with the moving boundary. */
-html{background:#091721}
-body{color:#f8ead2;background:radial-gradient(ellipse at 50% 56%,#254450 0%,#102533 50%,#08141e 96%);padding:0;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background:repeating-linear-gradient(114deg,#ffffff08 0 1px,transparent 1px 4px)}
-#tactics-game{--metal:#e5c189;--paper:#fff0cf;color:#f8ead2;min-height:100svh}
-#tactics-game .citadel{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 32px),163svh,1680px);max-width:none;margin:auto;min-width:0;container-type:inline-size}
-.citadel .topbar{height:clamp(50px,8.4svh,84px);position:relative;padding-inline:4px}
-.citadel h1{color:var(--paper);font-size:clamp(22px,2.06cqw,35px);text-shadow:0 2px 4px #04090f;letter-spacing:.14em}
-.citadel .brand{color:#f1cb88;font-size:clamp(21px,2.05cqw,32px)}
-.citadel .title-wrap{display:flex;gap:10px;align-items:center;flex-direction:row}
-.citadel #score-badge{color:#c9c1ac;line-height:1.4;font-size:13px;border-left:1px solid #d3b48047;padding:0 0 0 14px;margin-left:4px}
-.citadel #score-badge b{color:#ffe5ae}
-.citadel #score-badge.training{color:#97dccb}
-.counter,.counter #turn-badge,.tools,.opline,.keep,.inventory h2,.tip,.tools button,.reserve span,.hidden-name{display:flex;align-items:center;justify-content:center}
-.counter{position:absolute;left:50%;transform:translateX(-50%);gap:14px}
-.counter #turn-badge{font:650 clamp(13px,1.28cqw,19px)/1.5 var(--sans);letter-spacing:.065em;color:#ffe3ad;gap:10px;white-space:nowrap}
-.counter #turn-badge::after,.counter #turn-badge::before{display:block;width:5px;height:5px;box-shadow:0 0 7px #e5ac5360;background:var(--metal)}
-.counter::before,.counter::after{content:"";height:1px;width:clamp(12px,6cqw,110px);background:linear-gradient(90deg,transparent,#c5955ba1)}
-.counter::after{transform:rotate(180deg)}
-.citadel .controls{gap:8px}
-.citadel .controls button,.tools button{border:1px solid #b2bfc43d;color:#f3ddbb;background:linear-gradient(#263c49bf,#142735c4);box-shadow:inset 0 1px #ffffff0e,0 2px 4px #0a0e132e;font:600 14px/1.3 var(--sans);gap:7px;height:clamp(34px,3.2cqw,43px);min-width:36px;border-radius:8px;transition:background .16s,border-color .18s}
-.citadel .controls button:hover,.tools button:enabled:hover{background:#334f58;color:white;border-color:#f4d29496;transform:none}
-.citadel button:focus-visible{outline-color:#ffdb92}
-.battle{position:relative;isolation:isolate;flex:none}
-.diorama{position:relative;aspect-ratio:2.94;isolation:isolate;overflow:hidden;box-shadow:0 0 0 1px #b98a52,0 0 0 3px #473529,0 2px 0 3px #b08051,0 9px 20px #020813b0;border-radius:14px;background:#203d4b}
-.diorama::after{position:absolute;inset:0;border-radius:inherit;content:"";pointer-events:none;z-index:7;box-shadow:inset 0 0 0 1px #fae3afbb,inset 0 0 15px 1px #21161560}
-.scenery,.motes{position:absolute;inset:0;pointer-events:none}
-.scenery{background:linear-gradient(180deg,#291b270d,transparent 26% 63%,#06131f55 74%,#06121bea 100%),url("valley.jpg") center/100% 100% no-repeat}
-.motes i{position:absolute;left:var(--mx);top:var(--my);width:3px;height:3px;opacity:0;background:#fff8d4;border-radius:50%;box-shadow:0 0 6px 1px #ffbb47;animation:floatLight var(--md) ease-in infinite var(--delay)}
-@keyframes floatLight{0%,100%{opacity:0}32%{opacity:.88}to{transform:translate3d(17px,-9cqw,0)}}
-.floor{position:absolute;width:64%;height:45%;left:18%;top:32.35%;perspective:51cqw;pointer-events:none}
-.ground{position:absolute;inset:0;transform:rotateX(60deg);transform-style:preserve-3d}
-.inlay,.inlay::before,.inlay::after{position:absolute;inset:2.5% 1%;border:1px solid #f5d09980;box-shadow:0 0 0 3px #31283952, inset 0 0 0 3px #16161f60}
-.inlay{background:linear-gradient(90deg,#a0382642,transparent 48% 52%,#11a7a843)}
-.inlay::before,.inlay::after{content:"";inset:6px 8px;border-color:#dfc28056;box-shadow:none}
-.inlay::after{border:0;border-left:2px solid #b69567aa;border-right:2px solid #b69567aa;left:9%;right:9%;opacity:.65}
-.sigil{position:absolute;top:50%;left:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);color:#ffe5a58c;filter:drop-shadow(0 3px 1px #1b1c23)}
-.sigil .dial{position:absolute;inset:0;width:100%;height:100%;opacity:.95;transform:none;animation:none;color:inherit}
-#wall-light{position:absolute;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%);background:#fff3cf;box-shadow:0 0 3px #fff,0 0 9px 4px #f0a04c,0 0 26px 8px #ffb76585;transition:left .58s cubic-bezier(.17,.77,.25,1.1) .21s}
-#wall-light i,#wall-light::before,#wall-light::after{content:"";position:absolute;left:50%;top:50%;width:1.5cqw;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:#fffbe7;box-shadow:0 0 5px 3px #ffd17b,0 0 17px 2px #fff2c8;outline:2px solid #ffe7a5;outline-offset:4px}
-#wall-light::before,#wall-light::after{width:7px;top:2%;outline-offset:2px;outline-width:1px}
-#wall-light::after{top:97%}
-#field[data-tug="1"] #wall-light{box-shadow:0 0 3px #eff,0 0 10px 6px #2edbbd,0 0 25px 9px #1feba989}
-#field[data-tug="-1"] #wall-light{box-shadow:0 0 3px #fff,0 0 10px 6px #ff805b,0 0 25px 9px #e2392e89}
-/* A public rack and the two tower banners. */
-.opline{gap:1.3cqw;position:absolute;z-index:5;left:50%;top:0;transform:translateX(-50%);color:#ffe8b9;padding:.82cqw 2cqw .9cqw;background:linear-gradient(130deg,#1b3042fa,#112331f2);box-shadow:0 1px #ffd895,0 4px 0 #453127c4,0 9px 18px #23303a5c;border-radius:0 0 16px 16px;border-inline:1px solid #f7d397be;width:max-content}
-.opline strong{font-size:clamp(11px,1.06cqw,16px);padding-right:1.3cqw;border-right:1px solid #e3c1835e}
-.opline .small-hand{gap:1.4cqw;flex:none;max-width:none}
-.opline .small-pick{font-size:clamp(12px,1.17cqw,18px);gap:.55cqw;flex-direction:row}
-.opline .small-pick .tile,.opline .small-pick .pull-preview{width:clamp(24px,2.8cqw,44px);height:clamp(24px,2.8cqw,44px);border-radius:6px}
-.opline .small-pick .pull-preview{inset:0 auto auto 0}
-.west{--pos:36%;--far:38.4%;--home:11.5%;--camp:#923e2d;--rim:#ffc4a3;--lean:-5deg;--twist:-10deg}
-.east{--pos:64%;--far:61.6%;--home:88.5%;--camp:#146359;--rim:#a4f2df;--lean:5deg;--twist:10deg}
-.keep{position:absolute;z-index:4;left:var(--home);top:78.5%;transform:translate(-50%,-50%);box-shadow:0 2px 6px #0006,inset 0 0 0 2px #071224a6,inset 0 -1px 0 3px #c9985e38;border:1px solid #e8c187aa;background:linear-gradient(100deg,color-mix(in srgb,var(--camp) 62%,#0c1724),#0b1c29f7 80%);padding:clamp(5px,.63cqw,10px) clamp(8px,1.16cqw,22px);border-radius:10px;gap:.8cqw;min-width:13.8%;color:#fff0d3}
-.towers{width:clamp(24px,2.55cqw,42px);filter:drop-shadow(0 1px 2px #070913ab)}
-.keep .choose-rival,.keep strong{font:750 clamp(14px,1.35cqw,22px)/1.35 var(--serif);color:#fff2d8;letter-spacing:.09em;min-height:0;white-space:nowrap}
-.keep .choose-rival:hover{color:white;text-decoration:underline;text-underline-offset:3px}
-.keep .energy{color:var(--rim);margin-top:4px;gap:6px}
-.keep .mana-caption{display:none}
-.keep .mana-count{font-size:clamp(11px,1.04cqw,16px);color:#fff3d8}
-.keep .gems i{border-color:var(--rim);width:clamp(6px,.77cqw,12px);height:auto;aspect-ratio:1}
-.keep .gems i.full{background:linear-gradient(120deg,#fff,var(--rim) 50%,var(--camp) 82%);box-shadow:0 0 4px var(--camp)}
-.tally{position:absolute;top:76%;left:24%;width:52%;height:6px;background:linear-gradient(90deg,#e57950,#f9b786 34%,#fff2cd 50%,#93e5d8 66%,#46c0b0);border-block:1px solid #ffdea669;box-shadow:0 0 0 3px #091524db,0 0 0 4px #c79d6380,0 3px 8px 3px #0007;border-radius:8px;z-index:4}
-.tally strong{position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 14px);font:700 clamp(14px,1.48cqw,23px) Georgia,serif;color:#ffe0c7;text-shadow:0 2px 4px #000,0 0 8px #000}
-.tally strong+strong{right:auto;left:calc(100% + 14px);color:#ccfff0}
-.graduations{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between}
-.graduations i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #4d3b25;background:#ffecbb;box-shadow:0 0 0 1px #07101873}
-.graduations i:nth-child(3n+1){width:10px;height:10px}
-.graduations .lit{box-shadow:0 0 0 2px #227566,0 0 8px 4px #a0ffbd}
-.tally #knot-marker{width:clamp(30px,3.51cqw,56px);font:700 clamp(15px,1.62cqw,24px) Georgia,serif;background-color:#1c3041;border:2px solid #ffe8ad;box-shadow:0 0 0 2px #6f502b,0 4px 9px #000d,inset 0 0 0 2px #281d0e85;transition:left .58s cubic-bezier(.17,.77,.25,1.1) .21s,background-color .36s .22s;display:grid;place-items:center}
-.tally #knot-marker[data-side="enemy"]{background-color:#983c28}
-.tally #knot-marker[data-side="player"]{background-color:#11665b}
-.dispatch{position:absolute;display:flex;align-items:center;justify-content:center;gap:1.1cqw;left:0;right:0;bottom:1.6%;height:10.6%;color:#ffe3a6;text-shadow:0 1px 4px #000,0 1px 9px #06121e}
-.dispatch::before,.dispatch::after{content:"✦";font-size:13px}
-.dispatch #result-banner{font:650 clamp(14px,1.39cqw,21px)/1.35 var(--sans);max-width:90%;letter-spacing:.055em;color:#fff0d5}
-
-/* Each reserve is a raised stack. Cast cards flip out of their shallow sockets. */
-.reserve,.stageplate,.stand-label{position:absolute;left:var(--pos);top:59.3%;width:15.7%;height:16.3%;transform:translate(-50%,-50%);perspective:32cqw;isolation:isolate}
-.reserve{width:12.5%;height:14%;top:45.2%;left:var(--far);z-index:1}
-.reserve>div,.stageplate .slot>.reverse,.stageplate .empty,.stageplate::before{width:100%;height:100%;border-radius:clamp(6px,1cqw,13px);transform:rotateX(39deg) rotateZ(var(--lean));border:2px solid #e8c788;box-shadow:inset 0 0 0 2px #463322,0 2px 0 #93623c,0 4px 0 #4b341f,0 7px 8px #091120c7,0 12px 18px -3px #06101bab}
-.reserve>div{position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#112433,#16232d);border:1.5px solid #fae4ac;transform:rotateX(44deg) rotateZ(var(--lean));box-shadow:0 2px 0 #4c3019,0 3px 0 #bf925b,0 5px 0 #472b17,0 6px 0 #bb8c55,0 8px 0 #321e10,0 10px 14px 2px #111622b5;overflow:hidden}
-.reserve .mini-art{height:100%;aspect-ratio:1;box-shadow:inset -9px 0 12px -4px #112331;flex:none}
-.reserve span{flex:1;gap:.31cqw;line-height:1.2;white-space:nowrap;padding-right:.32cqw}
-.reserve em{font:650 clamp(10px,1cqw,15px)/1 var(--sans);color:#e7c79b}
-.reserve b{color:var(--light);font:900 clamp(13px,1.48cqw,24px)/1 var(--serif)}
-.stageplate{z-index:2}
-.stageplate::before{content:"";position:absolute;inset:0;background:#10233468;border-color:#ffffff5c;box-shadow:inset 0 2px 10px #0a0d19c4}
-.stageplate .slot{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;perspective:32cqw;transform-style:preserve-3d}
-.stageplate .slot>.reverse{display:grid;place-items:center;background:linear-gradient(115deg,#06243b,#113e59,#071f34);overflow:hidden}
-.stageplate .reverse .texture{width:100%;height:100%;left:0;top:0;transform:none;aspect-ratio:auto;mask-image:none;background-size:302.6% 332%;background-position:99.8% 85.6%;filter:brightness(.97)}
-.stageplate .reverse .finial{display:none}
-.stageplate .empty{position:absolute;display:flex;inset:0;gap:.7cqw;flex-direction:row;background:linear-gradient(125deg,#0d363cc9,#0b313bb0);box-shadow:inset 0 3px 12px #091623d9,0 2px 1px #d9f9ff45,0 0 10px #82ffe02e;border:2px dashed #a2dbc7d4;color:#ddfff3;font:650 clamp(13px,1.56cqw,22px)/1 var(--sans)}
-.stageplate .empty .icon{width:19%;stroke-width:1.5;color:#d1ffe5}
-.stand-label{perspective:none;display:flex;align-items:center;justify-content:center;font-size:0;width:max-content;left:var(--pos);top:35%;height:auto;z-index:3;color:#fff8dd;pointer-events:none}
-.diorama[data-phase="up"] .west .stand-label{left:auto;right:calc(100% - var(--pos) + 6.55%)}
-.diorama[data-phase="up"] .east .stand-label{left:calc(var(--pos) + 6.55%)}
-.diorama[data-phase="up"] .stand-label{top:32%;transform:translateY(-50%);padding:3px .68cqw;border-radius:5px;font:700 clamp(12px,1.2cqw,18px)/1.5 var(--sans);background:var(--camp);border:1px solid #ffe0a8cc;box-shadow:0 3px 5px #0315235e;animation:showv .18s ease-out .2s backwards}
-.diorama[data-phase="up"] .stageplate{width:11.6%;height:45%;top:43.6%;perspective:60cqw;z-index:3}
-.diorama[data-phase="up"] .reserve{filter:brightness(.6);opacity:.25;transition:opacity .24s}
-.diorama[data-phase="up"] .slot{perspective:61cqw}
-.stageplate .slot .reveal{width:100%;height:100%;position:absolute;box-shadow:0 2px 0 1px #8e6432,0 5px 4px #140e16ab,0 16px 16px -8px #010714cc,0 0 24px var(--ribbon);transform-origin:50% 75%;animation:standup .5s cubic-bezier(.18,.77,.27,1.08) both}
-.stageplate .slot .reveal .spell-name{font-size:clamp(16px,16cqw,26px)}
-.stageplate .slot .reveal .spell-desc{font-size:clamp(11px,10cqw,16px)}
-.stageplate .slot .reveal .crest{width:22cqw}
-.stageplate .slot .cast{width:100%;height:100%}
-.diorama[data-phase="up"] .stageplate::before{height:28%;top:79%;filter:blur(6px);opacity:.68}
-@keyframes standup{
-  0%{transform:rotateX(65deg) rotateZ(var(--lean)) rotateY(-100deg) scale(.75);opacity:.4}
-  50%{transform:translateY(-7%) translateZ(28px) rotateX(-8deg) rotateY(var(--twist))}
-  100%{transform:rotateX(6deg) rotateY(var(--twist))}
+@media(min-aspect-ratio:2/1){
+  .team{font-size:min(1em,2.95cqh)}
+  #goal{font-size:min(1em,2.7cqh)}
+  .progress{font-size:min(1em,2.6cqh)}
+  .monster span,.filled span{font-size:2.55cqh}
+  .monster b,.socket b{font-size:2.65cqh}
 }
-@keyframes showv{from{opacity:0;transform:translate(-50%,-20%)}}
-.streak{position:absolute;left:50%;top:54%;width:5%;aspect-ratio:1;opacity:0;pointer-events:none;z-index:4;border-radius:50%;background:radial-gradient(circle,#fffcdf,#ffedbb8c 15%,transparent 67%)}
-.diorama[data-phase="up"] .streak{animation:contact .65s ease-out .18s}
-@keyframes contact{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}to{opacity:0;transform:translate(-50%,-50%) scale(3.8)}}
-.spell-flight{position:fixed!important;pointer-events:none;z-index:14;transform-origin:50% 50%;margin:0!important;box-shadow:0 10px 20px #030710aa}
-.citadel .playtray{position:relative;display:grid;grid-template-columns:1fr 53% 1fr;grid-template-rows:auto 1fr;align-items:center;column-gap:3.2%;padding:2.2cqw 2.8% 1.6cqw;isolation:isolate}
-.playtray::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#80a7a31f,transparent 70%)}
-.inventory{grid-column:1;grid-row:1;align-self:end;margin-top:2.25cqw}
-.inventory h2{font:750 clamp(15px,1.5cqw,23px)/1.4 var(--serif);letter-spacing:.1em;gap:8px;justify-content:flex-start;color:#ffe3b0}
-.inventory h2 .icon{font-size:.95em}
-.inventory .waiting{display:inline-flex;border:0;margin-top:8px;padding:0;font:550 clamp(12px,1.12cqw,16px)/1.55 var(--sans);color:#eee0c1}
-.tip{grid-column:1;grid-row:2;align-self:start;color:#b8cfcd;gap:7px;font:500 clamp(12px,1.13cqw,16px)/1.7 var(--sans);align-items:flex-start;justify-content:flex-start;border-top:1px solid #dac4933b;padding-top:10px;margin-top:10px}
-.tip .icon{color:#eabe77;width:13px;margin-top:3px}
-.tools{grid-column:3;grid-row:1/3;gap:clamp(6px,.99cqw,16px);flex-direction:column}
-.tools button{width:min(100%,11.8cqw);height:clamp(35px,3.7cqw,56px);gap:.72cqw;font-size:clamp(14px,1.34cqw,19px);border-color:#c9af7459;font-weight:660}
-.tools button:disabled{color:#b3bbb9;opacity:.64}
-.tools #forecast{background:linear-gradient(#f6dcaa,#d9ab6a);border:1px solid #ffdb9b;box-shadow:0 2px #754826,0 4px 8px #070f1b73,inset 0 0 0 2px #6e481c38;color:#332512}
-.tools #forecast:enabled:hover{filter:brightness(1.09)}
-.tools #anchor:enabled{background:#214845;border:1px solid #88b5a4;color:#c8fff3}
-.tools #anchor[aria-pressed="true"]{background:#a1efdd;border-color:white;color:#0a403b;box-shadow:0 0 14px #76ffe43b}
-.playtray .hand{position:relative;grid-column:2;grid-row:1/3;perspective:105cqw;gap:1.37cqw;padding:0;min-width:0}
-.playtray .hand .card{--angle:0deg;--lift:0px;--rx:0deg;--ry:0deg;--radius:clamp(8px,1.15cqw,18px);aspect-ratio:1/1.37;min-height:0;border:2px solid #d7b379;box-shadow:0 1px 0 #fae1ba,0 3px 0 #6f4b2e,0 4px 0 #c1985d,0 6px 2px #150e09,0 11px 13px -3px #000a;transform:translateY(var(--lift)) rotateZ(var(--angle)) rotateX(5deg);transform-origin:50% 80%;will-change:transform}
-.playtray .hand .card:nth-child(1){--angle:-5deg;--lift:.78cqw}
-.playtray .hand .card:nth-child(2){--angle:-1.65deg;--lift:-.25cqw}
-.playtray .hand .card:nth-child(3){--angle:1.65deg;--lift:-.25cqw}
-.playtray .hand .card:nth-child(4){--angle:5deg;--lift:.78cqw}
-.playtray .hand .card .spell-name{font-size:clamp(15px,15.9cqw,27px)}
-.playtray .hand .card .spell-desc{font-size:clamp(11px,10.1cqw,17px)}
-.playtray .hand .card .cost{font-size:clamp(11px,10cqw,16px)}
-.playtray .card.enhanced{border-color:#ffebae;box-shadow:0 2px #dfa347,0 5px 0 #74431d,0 0 0 1px #fff7aa,0 0 19px #ffcf64a6}
-.playtray .card .chain-mark{top:56%}
-.playtray .hand .card.dealt{animation:returnCard .33s ease-out backwards}
-@keyframes returnCard{from{opacity:.2;transform:translateY(-12%) rotateY(-38deg) scale(.78)}}
-@media (hover:hover) and (pointer:fine){
-  .playtray .hand .card:enabled:hover,.playtray .hand .card:focus-visible{z-index:3;border-color:#ffeca7;transform:translateY(-5%) translateZ(3cqw) rotateX(var(--rx)) rotateY(var(--ry));box-shadow:0 2px 0 #ffd996,0 4px 0 #614826,0 18px 18px #030b1baa,0 0 20px #8bd0e351}
-  .playtray .hand .card:enabled:hover .art{transform:translate(var(--ax,0%),var(--ay,0%)) scale(1.06)}
-}
-.playtray .hand .card:enabled:active{transform:translateY(-2%) scale(.98)}
-
-/* Square bridge for phones and tablets. */
-@media (max-width:960px) and (orientation:portrait){
-  #tactics-game .citadel{width:min(calc(100% - 22px),min(56svh,calc(69svh - 128px)),690px);min-width:min(299px,96vw)}
-  .citadel .topbar{height:clamp(51px,12cqw,68px);padding:0 1px}
-  .citadel .title-wrap{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:1px 6px}
-  .citadel .brand{grid-row:1/3;width:28px}
-  .citadel h1{font-size:clamp(17px,4.4cqw,24px);line-height:1.15;letter-spacing:.06em}
-  .citadel #score-badge{border:0;padding:0;margin:0;gap:4px;font-size:11px}
-  .citadel #score-badge b{font-size:12px}
-  .citadel #score-badge i{margin:0}
-  .counter{z-index:2;top:calc(100% + var(--opH) + 4.6cqw);height:auto;transform:translate(-50%,0);background:#122333dc;box-shadow:0 2px 6px #160c0a40;padding:5px 9px;border-radius:6px;border:1px solid #ffdf9c9e}
-  .counter #turn-badge{font-size:clamp(12px,3cqw,17px);gap:0;letter-spacing:.03em}
-  .counter::before,.counter::after,.counter #turn-badge::before,.counter #turn-badge::after{display:none}
-  .citadel{--opH:clamp(39px,10cqw,56px)}
-  .citadel .controls{gap:6px}
-  .citadel .controls button{font-size:13px;height:34px;min-width:34px;padding:0 9px;gap:4px}
-  .citadel .controls button .icon{width:15px}
-  .opline{position:relative;transform:none;left:auto;top:auto;width:100%;height:var(--opH);padding:0 0 8px;background:none;border:0;box-shadow:none;justify-content:space-between;gap:5px}
-  .opline strong{padding-right:0;border:0;font-size:clamp(11px,3.2cqw,16px)}
-  .opline .small-hand{gap:3cqw}
-  .opline .small-pick{font-size:clamp(11px,3.22cqw,16px);gap:1.1cqw}
-  .opline .small-pick .tile,.opline .small-pick .pull-preview{width:clamp(20px,6.5cqw,38px);height:clamp(20px,6.5cqw,38px)}
-  .opline .small-pick .pull-preview{font-size:12px}
-  .diorama{aspect-ratio:1.06;border-radius:10px}
-  .scenery{background:linear-gradient(transparent 59%,#07172829 71%,#061421eb 98%),url("court.jpg") center/100% 100% no-repeat}
-  .floor{width:81.2%;height:51.4%;top:21.2%;left:9.4%;perspective:57.5cqw}
-  .ground{transform:rotateX(31deg)}
-  .inlay::after{display:none}
-  #wall-light{width:2px}
-  #wall-light i{width:2.3cqw}
-  .west{--home:15.4%;--pos:29.8%;--far:33.7%}
-  .east{--home:84.6%;--pos:70.2%;--far:66.3%}
-  .keep{top:25.5%;min-width:26%;padding:3px 7px 4px;gap:5px;border-radius:8px}
-  .keep strong,.keep .choose-rival{font-size:clamp(12px,3.4cqw,18px);line-height:1.22;letter-spacing:.07em}
-  .keep .energy{margin-top:3px;gap:5px}
-  .keep .mana-count{font-size:clamp(10px,2.7cqw,15px)}
-  .keep .gems{gap:4px}
-  .keep .gems i{width:clamp(6px,1.8cqw,10px)}
-  .keep .towers{width:clamp(16px,4.7cqw,32px)}
-  .reserve{width:24.4%;height:14.6%;top:39.2%;perspective:60cqw}
-  .reserve>div{transform:rotateX(33deg) rotateZ(var(--lean));border-radius:7px;box-shadow:0 2px #53361b,0 3px #e2c38a,0 5px #392317,0 8px 10px #121624c4}
-  .reserve .mini-art{height:auto;width:47%;aspect-ratio:1.17}
-  .reserve span{flex-direction:column;gap:3px}
-  .reserve em{font-size:clamp(10px,2.8cqw,15px)}
-  .reserve b{font-size:clamp(13px,3.7cqw,20px)}
-  .stageplate{top:58.5%;width:31%;height:18%;perspective:75cqw}
-  .stageplate .slot{perspective:75cqw}
-  .stageplate .slot>.reverse,.stageplate .empty,.stageplate::before{transform:rotateX(30deg) rotateZ(var(--lean));border-radius:8px}
-  .stageplate .empty{gap:1.5cqw;font-size:clamp(12px,3.6cqw,20px)}
-  .diorama[data-phase="up"] .stageplate{width:25%;height:32%;top:52.2%;perspective:100cqw}
-  .diorama[data-phase="up"] .stand-label{width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap;animation:none}
-  .stageplate .slot .reveal .spell-name{font-size:clamp(14px,16cqw,23px)}
-  .stageplate .slot .reveal .spell-desc{font-size:clamp(11px,11cqw,16px)}
-  .tally{top:78%;width:74%;left:13%;height:5px}
-  .tally strong{font-size:clamp(13px,3.95cqw,19px);right:calc(100% + 10px)}
-  .tally strong+strong{left:calc(100% + 10px)}
-  .tally #knot-marker{width:clamp(28px,8.4cqw,43px);font-size:clamp(14px,4cqw,20px)}
-  .graduations i{width:6px;height:6px}
-  .graduations i:nth-child(3n+1){width:8px;height:8px}
-  .dispatch{bottom:1.7%;height:12%;gap:1.7cqw}
-  .dispatch #result-banner{font-size:clamp(12px,3.55cqw,18px);line-height:1.45;letter-spacing:0}
-  .dispatch::before,.dispatch::after{font-size:9px}
-  .citadel .playtray{padding:3.65cqw 0 2cqw;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:3px;row-gap:3.2cqw}
-  .inventory{align-self:center;margin:0;display:flex;gap:6px;align-items:center}
-  .inventory h2{letter-spacing:.03em;font-size:clamp(13px,3.6cqw,19px)}
-  .inventory h2 .icon{display:none}
-  .inventory .waiting{font-size:clamp(11px,3cqw,15px);margin:0;border-left:1px solid #b19262a8;padding-left:6px;color:#c3cdcd}
-  .tools{grid-column:2;grid-row:1;flex-direction:row;gap:1.5cqw}
-  .tools button{padding:0 2.1cqw;gap:1cqw;width:auto;min-width:auto;white-space:nowrap;font-size:clamp(12px,3.25cqw,16px);height:clamp(31px,8.85cqw,46px)}
-  .tools .icon{width:3.8cqw}
-  .playtray .hand{grid-column:1/-1;grid-row:2;gap:2.6cqw;padding-inline:1.5cqw}
-  .playtray .hand .card{aspect-ratio:1/1.55;border-width:1.5px;--radius:9px}
-  .playtray .hand .card .spell-name{font-size:clamp(14px,18cqw,24px)}
-  .playtray .hand .card .spell-desc{font-size:clamp(10.5px,12.6cqw,15px)}
-  .playtray .hand .card .inscription{height:40%;gap:2px;padding-bottom:4%}
-  .playtray .hand .card .cost{font-size:clamp(10px,12cqw,14px);gap:3px;padding:2px 4px}
-  .playtray .hand .card .crest{width:22cqw}
-  .playtray .hand .card .chain-mark{top:54%;font-size:clamp(10px,10.8cqw,13px);padding:2px 6px}
-  .playtray .hand .card .locked-note{font-size:clamp(10px,11cqw,13px);padding-inline:4px}
-  .tip{grid-column:1/-1;grid-row:3;border:0;font-size:clamp(11.5px,3.35cqw,16px);padding:1cqw 2px 0;margin:0;justify-content:center;line-height:1.5;min-height:2.7em;align-items:center}
-  .tip .icon{margin:0}
-}
-@media(max-width:389px){
-  .tools .icon,.citadel .controls button:not(#btn-sound) .icon{display:none}
-  .opline .small-hand{gap:2.4cqw}
-  .inventory{gap:4px}
-  .inventory .waiting{padding-left:4px}
-  .citadel .controls button{padding-inline:8px}
-  .keep .towers{display:none}
-  .playtray .hand .card .cost i{display:none}
-}
-@media(max-width:370px),(max-height:679px) and (orientation:portrait){
-  #tactics-game .citadel{width:min(calc(100% - 22px),55svh)}
-  .citadel .playtray{padding-top:3cqw;row-gap:2.4cqw}
-  .citadel .topbar{height:44px}
-  .citadel{--opH:34px}
-  .diorama{aspect-ratio:1.12}
-  .tip{min-height:2em}
-  .playtray .hand .card{aspect-ratio:1/1.5}
-}
-@media(min-width:741px) and (max-width:960px) and (orientation:landscape){
-  .citadel .playtray{padding-inline:1%;grid-template-columns:1fr 56% 1fr}
-  .inventory{margin-top:0}
-  .tip{padding-top:5px;margin-top:5px;line-height:1.4}
-  .reserve .mini-art{width:36%;height:auto}
-  .reserve span{flex-direction:column}
-  .keep .towers{width:20px}
-  .keep{padding-inline:7px}
-  .tools button{width:100px}
-}
-@media (max-height:539px) and (orientation:landscape),(max-width:740px) and (orientation:landscape) and (min-height:540px){
-  #tactics-game .citadel{width:min(calc(100% - 20px),188svh,1000px);display:grid;grid-template-columns:57% 41%;column-gap:2%;grid-template-rows:auto auto}
-  .citadel .topbar{grid-column:1/-1;height:clamp(39px,11svh,54px)}
-  .citadel .brand{display:block;font-size:19px}
-  .citadel h1{font-size:19px}
-  .citadel .controls button{height:30px;font-size:12px;min-width:30px}
-  .counter::before,.counter::after{display:none}
-  .counter #turn-badge{font-size:12px;gap:6px}
-  .opline{position:relative;left:auto;transform:none;box-shadow:none;padding:0 0 5px;width:100%;height:clamp(28px,8svh,40px);border:0;justify-content:space-evenly;background:none}
-  .opline .small-hand{gap:2cqw}
-  .opline .small-pick .tile,.opline .small-pick .pull-preview{width:clamp(17px,4.9svh,27px);height:clamp(17px,4.9svh,27px)}
-  .diorama{aspect-ratio:1.4}
-  .scenery{background:linear-gradient(transparent 62%,#09151ed9),url("court.jpg") center/100% 100% no-repeat}
-  .floor{width:81%;height:50%;top:21.5%;left:9.5%;perspective:27cqw}
-  .ground{transform:rotateX(27deg)}
-  .west{--home:14%;--pos:29.8%;--far:33.7%}
-  .east{--home:86%;--pos:70.2%;--far:66.3%}
-  .keep{top:24%;border-radius:7px;min-width:23%;padding:3px 6px;gap:3px}
-  .keep .choose-rival,.keep strong{font-size:12px;line-height:1}
-  .keep .energy{margin-top:2px;gap:3px}
-  .keep .towers{display:none}
-  .keep .gems{gap:3px}
-  .keep .mana-count{font-size:10px}
-  .keep .gems i{width:6px}
-  .reserve{width:25%;height:15%;top:39%}
-  .reserve>div{transform:rotateX(29deg) rotateZ(var(--lean));box-shadow:0 2px #704720,0 3px #efd7ad,0 5px #37211c,0 7px 9px #171216ab}
-  .reserve .mini-art{width:37%}
-  .reserve span{flex-direction:column;gap:2px}
-  .reserve em{font-size:10px}
-  .reserve b{font-size:12px}
-  .stageplate{width:30%;height:18%;top:58.5%}
-  .stageplate .empty{font-size:12px}
-  .diorama[data-phase="up"] .stageplate{height:35%;width:22%;top:51%}
-  .diorama[data-phase="up"] .stand-label{width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap;animation:none}
-  .stageplate .slot .reveal .spell-name{font-size:14px}
-  .stageplate .slot .reveal .spell-desc{font-size:10.5px}
-  .tally{top:78%;width:73%;left:13.5%;height:4px}
-  .tally #knot-marker{width:26px;font-size:13px}
-  .tally strong{font-size:13px}
-  .graduations i{width:6px;height:6px}
-  .dispatch{bottom:1%;height:12%}
-  .dispatch #result-banner{font-size:clamp(11px,1.65cqw,15px);letter-spacing:0}
-  .dispatch::before,.dispatch::after{display:none}
-  .citadel .playtray{align-self:center;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;padding:0;gap:2.4cqw 0}
-  .inventory{margin:0;align-self:center}
-  .inventory h2{font-size:13px;white-space:nowrap;letter-spacing:0}
-  .inventory .waiting{margin:0;font-size:11px}
-  .inventory h2 .icon,.tools button .icon{display:none}
-  .tools{flex-direction:row;grid-row:1;grid-column:2}
-  .tools button{width:auto;height:30px;padding-inline:1cqw;font-size:12px}
-  .playtray .hand{grid-column:1/-1;grid-row:2;gap:1.3cqw;padding-inline:.8cqw}
-  .playtray .hand .card{aspect-ratio:1/1.68;border-width:1.5px;--radius:8px}
-  .playtray .hand .card .crest{width:22cqw}
-  .playtray .hand .card .cost{font-size:10px;padding:2px 4px;gap:2px}
-  .playtray .hand .card .cost i{display:none}
-  .playtray .hand .card .spell-name{font-size:clamp(13px,17cqw,16px);line-height:1.24}
-  .playtray .hand .card .spell-name::after,.playtray .hand .card .spell-name::before{width:9%}
-  .playtray .hand .card .spell-desc{font-size:clamp(10px,11.8cqw,12px)}
-  .playtray .hand .card .chain-mark{top:50%;font-size:10px;padding:2px 5px}
-  .playtray .hand .card .locked-note{font-size:10px;padding-inline:3px}
-  .tip{grid-column:1/-1;grid-row:3;font-size:11.5px;padding:0;margin:0;border:0;min-height:3em;line-height:1.4}
-}
-@media(prefers-reduced-motion:reduce){
-  .playtray .hand .card,.playtray .hand .card:enabled:hover{transform:rotateZ(var(--angle))}
-  .stageplate .slot .reveal{transform:rotateX(6deg) rotateY(var(--twist))}
-  .motes,.streak{display:none}
-}
-
-
-@media (max-width:740px) and (orientation:landscape){
-  .citadel .title-wrap{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:0 6px}
-  .citadel h1{font-size:16px}
-  .citadel .brand{grid-row:1/3;width:23px}
-  .citadel #score-badge{margin:0;padding:0;border-left:none;font-size:10px;line-height:1.16}
-  .citadel .controls{gap:5px}
-  .citadel .controls button{padding:0 7px}
-  .citadel .controls button:not(#btn-sound) .icon{display:none}
-  .citadel .tools{gap:4px}
-  .citadel .playtray .hand .card .spell-name{white-space:nowrap;gap:0;letter-spacing:0;line-height:1.2}
-  .playtray .hand .card .spell-name::before,.playtray .hand .card .spell-name::after{display:none}
-  .playtray .hand .card .spell-desc{letter-spacing:0;white-space:nowrap}
-  .playtray .hand .card .inscription{height:46%;gap:2px;padding-bottom:3%}
-  .opline .small-hand{gap:1.2cqw}
-  .opline .small-pick{font-size:11px;gap:3px}
-  .opline strong{font-size:11px;border:0;padding-right:0}
-  .opline{gap:4px}
-}
-@media(min-width:961px) and (min-height:540px){
-  .reserve span{gap:.45cqw;transform:scaleY(1.22)}
-  .reserve .mini-art{transform:scaleY(1.18)}
-}
-@media (max-height:679px) and (orientation:portrait){
-  .keep{padding-block:2px 3px}
-  .keep .energy{margin-top:1px}
-  .citadel .tools{gap:4px}
-  .tools button{padding-inline:6px}
-}
-@media (orientation:portrait) and (max-width:960px) and (min-height:700px){
-  .citadel .playtray{row-gap:2.1cqw;padding-bottom:1cqw}
-  .tip{min-height:2.25em}
-}
-@media (min-width:741px) and (max-width:920px) and (orientation:landscape) and (min-height:540px){
-  .counter::before,.counter::after{display:none}
-  .citadel .title-wrap{gap:6px}
-  .citadel #score-badge{padding-left:9px;font-size:12px}
-}
-@media (max-width:390px) and (orientation:portrait){
-  .citadel #score-badge{gap:2px;font-size:10px}
-  .citadel .title-wrap{gap:2px 5px}
-}
-
-  </style>
-</head>
+</style></head>
 <body>
 <div id="tactics-game">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -1042,279 +335,141 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;b
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
-<main class="game citadel">
-  <header class="topbar">
-    <div class="title-wrap">
-      <svg class="icon brand" aria-hidden="true"><use href="#i-scale"/></svg>
-      <h1>木框天平</h1>
-      <button type="button" class="score" id="score-badge" aria-haspopup="dialog" title="查看對戰紀錄與對手">勝 0 / 敗 0</button>
+<main id="game">
+ <div class="land" aria-hidden="true"></div>
+ <header>
+  <h1><svg class="icon"><use href="#i-scale"/></svg>木框天平</h1>
+  <button id="mode" data-do="mode" title="難度、模式與戰績"></button>
+  <div class="tools">
+   <button data-do="audio" id="audio" aria-label="音效"></button>
+   <button data-do="restart" aria-label="重新開局"><svg class="icon"><use href="#i-reset"/></svg></button>
+   <button data-do="guide"><svg class="icon"><use href="#i-book"/></svg>玩法</button>
+  </div>
+ </header>
+ <section id="score" aria-label="雙方星數"></section>
+ <aside id="goal"></aside>
+ <section id="board" aria-label="三路戰場">
+  <div class="seams" aria-hidden="true"><i></i><i></i></div>
+  <div id="paths"></div>
+ </section>
+ <section class="command">
+   <div id="callout" role="status"></div>
+   <div class="kit">
+    <div class="supply"><div id="mana"></div><button id="hold" data-do="hold"></button></div>
+    <div id="cards" aria-label="我方手牌"></div>
+    <div class="orders">
+      <button id="confirm" data-do="confirm">結算回合</button>
+      <div><button id="undo" data-do="undo"><svg class="icon"><use href="#i-reset"/></svg>撤回</button><button data-do="log" id="review"><svg class="icon"><use href="#i-log"/></svg>回顧</button></div>
     </div>
-    <div class="counter"><span id="turn-badge">第 1 / 12 回合</span></div>
-    <div class="controls">
-      <button id="btn-sound" type="button" aria-label="音效" aria-pressed="true" title="關閉音效"><svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg></button>
-      <button id="btn-restart" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>重開</button>
-      <button id="btn-rules" type="button" aria-haspopup="dialog" aria-controls="panel"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>規則</button>
-    </div>
-  </header>
-
-  <section class="battle" aria-label="雙城魔法對決">
-    <div class="opline"><strong>對手手牌</strong><div id="their-hand" class="small-hand" aria-label="對手手牌"></div></div>
-    <div class="diorama" id="field">
-      <div class="scenery" aria-hidden="true"></div>
-      <div class="motes" aria-hidden="true"><i style="--mx:7%;--my:59%;--md:4s;--delay:0s"></i><i style="--mx:66%;--my:82%;--md:5.2s;--delay:-0.97s"></i><i style="--mx:25%;--my:56%;--md:6.4s;--delay:-1.94s"></i><i style="--mx:84%;--my:79%;--md:7.6s;--delay:-2.91s"></i><i style="--mx:43%;--my:53%;--md:8.8s;--delay:-3.88s"></i><i style="--mx:2%;--my:76%;--md:4s;--delay:-4.85s"></i><i style="--mx:61%;--my:50%;--md:5.2s;--delay:-5.82s"></i><i style="--mx:20%;--my:73%;--md:6.4s;--delay:-6.79s"></i><i style="--mx:79%;--my:47%;--md:7.6s;--delay:-7.76s"></i><i style="--mx:38%;--my:70%;--md:8.8s;--delay:-8.73s"></i><i style="--mx:97%;--my:93%;--md:4s;--delay:-9.7s"></i><i style="--mx:56%;--my:67%;--md:5.2s;--delay:-10.67s"></i><i style="--mx:15%;--my:90%;--md:6.4s;--delay:-11.64s"></i><i style="--mx:74%;--my:64%;--md:7.6s;--delay:-12.61s"></i><i style="--mx:33%;--my:87%;--md:8.8s;--delay:-13.58s"></i><i style="--mx:92%;--my:61%;--md:4s;--delay:-14.549999999999999s"></i><i style="--mx:51%;--my:84%;--md:5.2s;--delay:-15.52s"></i><i style="--mx:10%;--my:58%;--md:6.4s;--delay:-16.49s"></i></div>
-      <div class="floor" aria-hidden="true">
-        <div class="ground">
-          <div class="inlay"></div>
-          <div class="sigil"><svg class="dial" viewBox="-72 -72 144 144" fill="none" stroke="currentColor">
-            <circle r="67" stroke-width=".6"/><circle r="61" stroke-width="3" stroke-dasharray=".55 5.438"/>
-            <circle r="49" stroke-width=".7"/>
-            <path d="M-46-46-39-39M46 46 39 39M-46 46-39 39M46-46 39-39M0-72 4-48 0-35-4-48ZM0 72 4 48 0 35-4 48ZM-72 0-48 4-35 0-48-4ZM72 0 48 4 35 0 48-4Z" stroke-width=".8"/>
-            <g fill="currentColor" stroke="none"><path d="M0-69 3-49 0-39-3-49ZM0 69 3 49 0 39-3 49ZM-69 0-49 3-39 0-49-3ZM69 0 49 3 39 0 49-3Z"/>
-              <circle cx="43" cy="43" r="2"/><circle cx="-43" cy="-43" r="2"/><circle cx="-43" cy="43" r="2"/><circle cx="43" cy="-43" r="2"/></g>
-          </svg></div>
-          <div id="wall-light"><i></i></div>
-        </div>
-      </div>
-      <div class="army west">
-        <div id="foe-rest" class="reserve"></div>
-        <div class="stageplate"><div class="slot" id="slot-enemy"></div></div>
-        <span class="stand-label" id="their-title">對手已蓋牌</span>
-        <div class="keep">
-          <svg class="towers" viewBox="0 0 28 34" fill="none" aria-hidden="true"><path d="M1 2h26v15q0 9-13 15Q1 26 1 17Z" fill="var(--camp)" stroke="#ffdfa2" stroke-width="1.4"/><path fill="#ffe8b4" fill-rule="evenodd" d="M7 9h3v3h2V9h4v3h2V9h3v6l-1.5 1v6h-11v-6L7 15Zm5 13v-3a2 2 0 0 1 4 0v3Z"/></svg><div><button type="button" class="choose-rival" id="rival-btn" aria-haspopup="dialog" title="切換對手"><span id="rival-name">均衡型</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          <span class="energy other-energy" id="their-mana"></span></div>
-        </div>
-      </div>
-      <div class="army east">
-        <div id="my-rest" class="reserve"></div>
-        <div class="stageplate"><div class="slot" id="slot-player"></div></div>
-        <span class="stand-label" id="our-title">我方出牌</span>
-        <div class="keep">
-          <svg class="towers" viewBox="0 0 28 34" fill="none" aria-hidden="true"><path d="M1 2h26v15q0 9-13 15Q1 26 1 17Z" fill="var(--camp)" stroke="#ffdfa2" stroke-width="1.4"/><path fill="#ffe8b4" fill-rule="evenodd" d="M7 9h3v3h2V9h4v3h2V9h3v6l-1.5 1v6h-11v-6L7 15Zm5 13v-3a2 2 0 0 1 4 0v3Z"/></svg><div><strong>我方</strong>
-          <span class="energy" id="our-mana"></span></div>
-        </div>
-      </div>
-      <div class="tally" aria-label="戰線刻度，左端對手勝，右端我方勝">
-        <strong>−6</strong><strong>+6</strong>
-        <div class="graduations" aria-hidden="true"><i></i><i></i><i></i><i id="left-edge"></i><i></i><i></i><i></i><i></i><i></i><i id="right-edge"></i><i></i><i></i><i></i></div>
-        <output id="knot-marker" aria-label="戰線位置" aria-live="off">0</output>
-      </div>
-      <div class="dispatch"><p id="result-banner" role="status" aria-atomic="true">選一張牌，雙方同時翻開。</p></div>
-      <div class="streak" id="surge" aria-hidden="true"></div>
-    </div>
-  </section>
-  <section class="playtray" aria-labelledby="hand-title">
-    <div class="inventory">
-      <h2 id="hand-title"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>我方手牌</h2>
-      <span class="waiting" id="waiting"></span>
-    </div>
-    <div class="hand" id="hand-container"></div>
-    <div class="tools">
-      <button id="forecast" type="button" aria-haspopup="dialog" title="比較所有出牌結果"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>試算</button>
-      <button id="anchor" type="button" aria-pressed="false" aria-describedby="advice"><svg class="icon" aria-hidden="true"><use href="#i-anchor"/></svg><span>定錨</span></button>
-      <button type="button" id="log-btn" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>回顧</button>
-    </div>
-    <div class="tip"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span id="advice"></span></div>
-  </section>
-  <noscript>請開啟 JavaScript 遊玩木框天平。</noscript>
+   </div>
+ </section>
+ <dialog id="sheet" aria-labelledby="title"></dialog>
 </main>
-
-<dialog id="panel" aria-labelledby="panel-title">
-  <div class="rules">
-    <div class="rules-head">
-      <h2 id="panel-title"></h2>
-      <button class="close-button" id="dismiss" type="button" aria-label="關閉視窗" autofocus><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button>
-    </div>
-    <div id="panel-content"></div>
-  </div>
-</dialog>
-<dialog id="end-overlay" aria-labelledby="end-title" aria-describedby="end-subtitle">
-  <div class="outcome">
-    <div class="outcome-sign" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></div>
-    <h2 id="end-title"></h2>
-    <p id="end-subtitle"></p>
-    <div id="end-trail"></div>
-    <div id="end-summary"></div>
-    <button id="btn-play-again" type="button" autofocus>再玩一局</button>
-    <div class="end-actions">
-      <button id="review" type="button">回顧對局</button>
-      <button id="change" type="button">更換對手</button>
-    </div>
-  </div>
-</dialog>
 </div>
 <script>
-(function(){
 'use strict';
-// One rule set for the duel, prediction grid, review and all five AI profiles.
-// The first side is always positive. No hidden state is consulted here.
-const WIND=0,FIRE=1,MIRROR=2,THUNDER=3,WALL=4;
-const FIELDS=['wind','fire','mirror','thunder','crystal'];
-const NAMES=['風刃','火球','鏡返','落雷','晶壁'];
-const ROLES=['attack','attack','guard','break','guard'];
-const GROUP={attack:'進攻',guard:'防禦',break:'破防'};
-const ORDER=[WIND,FIRE,THUNDER,WALL,MIRROR];
-const FOLLOW=[FIRE,WALL,THUNDER,WIND,MIRROR];
-const CHAINS=['拉力升至 4','擋下進攻多回 1 魔','破防回 1 魔','拉力升至 3','不耗魔力'];
-const LIMIT=6,CAP=3,LAST=12;
-const cut=(x,a,b)=>Math.max(a,Math.min(b,x));
-const signed=x=>x>0?'+'+x:x<0?'−'+Math.abs(x):'0';
-const tuning={start:1,fire:1,mirror:2,mirrorExtra:1,fireBoost:1,windBoost:1,wall:1,thunder:3,anchor:true};
-const profile=(rest,mana=tuning.start,spent=false,previous=-1)=>({rest,mana,spent,previous});
-const gameStart=(rest=MIRROR)=>({pos:0,round:1,p:profile(rest),e:profile(rest),over:false});
-function canAnchor(b,side=1){
-  return tuning.anchor&&!b.over&&(side>0?b.pos<=-3&&!b.p.spent:b.pos>=3&&!b.e.spent);
-}
-function spell(s,id){
-  const link=FOLLOW[s.previous]===id;
-  const cost=id===FIRE?tuning.fire:id===MIRROR&&!link?tuning.mirror:0;
-  const gain=id===WIND||id===WALL?1:0;
-  const power=id===WIND?2+(link?tuning.windBoost:0):id===FIRE?3+(link?tuning.fireBoost:0):id===THUNDER?tuning.thunder:id===WALL?tuning.wall:tuning.mirrorExtra;
-  return {id,type:FIELDS[id],name:NAMES[id],role:ROLES[id],link,cost,gain,power,usable:s.rest!==id&&s.mana>=cost};
-}
-function hand(s){return ORDER.filter(id=>id!==s.rest).map(id=>spell(s,id))}
-function moves(b,side=1){
-  const choices=hand(side>0?b.p:b.e).filter(c=>c.usable).map(c=>({...c,anchor:false}));
-  return canAnchor(b,side)?choices.concat(choices.map(c=>({...c,anchor:true}))):choices;
-}
-function force(a,b){
-  if(a.role==='attack'&&b.role==='attack')return a.power-b.power;
-  if(a.role===b.role)return 0;
-  if(a.role==='attack')return b.role==='break'?a.power:-(b.id===WALL?b.power:a.power+b.power);
-  if(b.role==='attack')return a.role==='break'?-b.power:(a.id===WALL?a.power:b.power+a.power);
-  return a.role==='break'?a.power:-b.power;
-}
-function evolve(s,a,won){
-  const bonus=won&&a.link&&(a.id===WALL||a.id===THUNDER)?1:0;
-  return profile(a.id,cut(s.mana-a.cost+a.gain+bonus,0,CAP),s.spent||a.anchor,a.id);
-}
-function transition(b,p,e){
-  const raw=force(p,e),pull=p.anchor||e.anchor?cut(raw,-1,1):raw;
-  const pos=cut(b.pos+pull,-LIMIT,LIMIT);
-  return {pos,round:b.round+1,p:evolve(b.p,p,raw>0),e:evolve(b.e,e,raw<0),over:Math.abs(pos)===LIMIT||b.round>=LAST};
-}
-function flipSide(b){return {pos:-b.pos,round:b.round,p:b.e,e:b.p,over:b.over}}
-function reason(p,e){
-  const raw=force(p,e);
-  if(!raw){
-    if(p.id===e.id)return '雙方都出'+p.name;
-    return p.role==='guard'?'雙方都防禦':'雙方拉力相同';
-  }
-  const w=raw>0?p:e,l=raw>0?e:p;
-  if(w.id===MIRROR)return '鏡返反彈'+l.name;
-  if(w.id===WALL)return '晶壁擋下'+l.name;
-  if(w.id===THUNDER)return '落雷擊破'+l.name;
-  if(l.id===w.id)return '連招強化'+w.name;
-  return w.name+(l.role==='attack'?'拉力更強':'壓過落雷');
-}
-function describe(before,after,p,e){
-  const why=reason(p,e),raw=force(p,e);
-  const anchor=p.anchor?'我方定錨':e.anchor?'對手定錨':'';
-  const diff=after.pos-before.pos;
-  const tail=diff?(diff>0?'我方':'對手')+'拉了 '+Math.abs(diff)+' 格':'戰線不動';
-  return (anchor&&Math.abs(raw)>1?anchor+'限制拉力':why)+'，'+tail+'。';
-}
-// A choice is sealed before the player can interact. The opponent only sees the
-// public board and resolved rounds. Previewing cards never invokes this function.
-const RIVALS=[
-  {id:'rush',title:'進攻型',icon:'attack',text:'喜歡先出風刃，再接火球。看準時機反彈。'},
-  {id:'guard',title:'防守型',icon:'guard',text:'習慣用晶壁蓄魔，接著找機會鏡返。落雷可以破防。'},
-  {id:'balanced',title:'均衡型',icon:'scale',text:'兼顧拉力、魔力和失守風險，偶爾會冒險。'},
-  {id:'reader',title:'觀察型',icon:'eye',text:'記住你最近的出牌和接招習慣。連招也可以當誘餌。'},
-  {id:'expert',title:'大師型',icon:'star',text:'推算這一手與下一手的攻防，會混用幾種策略。'}
+const ROADS=['左路','中路','右路'], LAST=8, GOAL=8, LIMIT=4;
+const SPELLS=[
+ ['風刃','wind',1,'推 2 格','下回合火球少耗 1 魔力'],
+ ['火球','fire',3,'推 4 格','適合直接破城或搶回要道'],
+ ['落雷','thunder',2,'推 2 格','相鄰各推 1 格'],
+ ['晶壁','crystal',1,'推 1 格','下回合自動再推 2 格'],
+ ['鏡返','mirror',2,'推 1 格','回合開始時此路落後，改推 4 格']
 ];
-function normalized(xs){
-  const sum=xs.reduce((a,v)=>a+v,0);
-  return sum>0 ? xs.map(v=>v/sum) : xs.map(()=>1/xs.length);
+const CREATURES=['','燈蛾','霜狼','夜鴉','炎龍'];
+const TALENTS=[
+ ['疾風','風刃多推 1 格',0],['餘燼','火球下回合在原路再推 2 格',1],['雷鳴','落雷的主路多推 1 格',2],
+ ['堅壁','晶壁下回合改推 4 格',3],['雙影','鏡返在平手時也推 4 格',4],['湧泉','立即回復 1 魔力，之後每回合多回 1',-1]
+];
+const MODES=['新手','標準','菁英'];
+const clean=()=>[0,0,0], blank=()=>[-1,-1,-1];
+const between=(x,a,b)=>Math.min(b,Math.max(x,a));
+const sign=x=>x>0?'+'+x:x<0?'−'+Math.abs(x):'0';
+const counts=a=>a.filter(c=>c>=0).length;
+const randomAt=(n)=>{let t=n|0;return ()=>{t=(Math.imul(t,1664525)+1013904223)|0;return (t>>>0)/4294967296}};
+function shuffle(arr,rng){
+ for(let i=arr.length-1;i>0;i--){const k=Math.floor(rng()*(i+1));[arr[i],arr[k]]=[arr[k],arr[i]]}return arr
 }
-function distribution(scores,temp){
-  const highest=Math.max(...scores);
-  return normalized(scores.map(v=>Math.exp((v-highest)/temp)));
+function initial(seed,difficulty=1){
+ const rng=randomAt(seed), targets=[];
+ for(let i=0;i<3;i++){let pack=shuffle([0,1,2],rng);if(pack[0]===targets.at(-1))pack.push(pack.shift());targets.push(...pack)}
+ const start={seed,difficulty,round:1,pos:clean(),targets,up:[],reserve:clean(),score:[0,0],mana:4,spent:false,used:[],over:false,pick:false};
+ return {...start,enemy:incoming(start)}
 }
-function drawOption(choices,weights,rng){
-  let roll=rng();
-  for(let i=0;i<choices.length;++i)if((roll-=weights[i])<0)return choices[i];
-  return choices[choices.length-1];
-}
-function resourceValue(s){
-  const missing=s.rest===THUNDER?.44:s.rest===WIND?.18:s.rest===MIRROR?.16:0;
-  const future=[.32,.12,.17,.22,.37][s.previous]||0;
-  return [0,.47,.82,.92][s.mana]-missing+future+(s.spent?0:.21);
-}
-function valueOfBoard(b){
-  if(b.over)return Math.sign(b.pos)*11;
-  const imminent=b.round>=LAST?1.3:b.round===LAST-1?1.1:1;
-  return b.pos*imminent+(resourceValue(b.p)-resourceValue(b.e))*(b.round>=LAST?.45:1);
-}
-// Two-sided regret matching approximates a mixed strategy for a simultaneous
-// move. It never assumes that a participant sees the other's locked choice.
-function mixed(grid,rounds) {
-  const rows=grid.length,cols=grid[0].length;
-  const rp=Array(rows).fill(0),re=Array(cols).fill(0);
-  const sum=Array(rows).fill(0), vp=rp.slice(),ve=re.slice();
-  let total=0;
-  for(let t=0;t<rounds;t++){
-    const a=normalized(rp.map(v=>Math.max(0,v))),b=normalized(re.map(v=>Math.max(0,v)));
-    vp.fill(0);ve.fill(0);
-    let value=0;
-    for(let i=0;i<rows;i++){
-      for(let j=0;j<cols;j++){
-        vp[i]+=grid[i][j]*b[j];
-        ve[j]+=grid[i][j]*a[i];
-      }
-      value+=a[i]*vp[i];
-      sum[i]+=a[i];
-    }
-    for(let i=0;i<rows;i++)rp[i]+=vp[i]-value;
-    for(let j=0;j<cols;j++)re[j]+=value-ve[j];
-    total+=value;
+// Only public, pre-turn information affects enemy orders. They remain locked until resolution.
+function incoming(b){
+ const rng=randomAt(b.seed+Math.imul(238957,b.round));
+ const targets=b.targets,focus=targets[b.round-1],later=targets[b.round], budget=[[4,5,5,6,5,7,6,7],[5,6,6,7,7,7,7,8],[6,7,7,8,7,9,8,9]][b.difficulty][b.round-1];
+ const options=[];
+ for(let x=0;x<=4;x++)for(let y=0;y<=4;y++){
+  const z=budget-x-y;if(z<0||z>4)continue;
+  const a=[x,y,z];if(b.round===1&&(a[focus]<1||a[focus]>3||a.includes(4)))continue;
+  let rank=0;
+  for(let i=0;i<3;i++){
+   const start=b.pos[i]+b.reserve[i], end=start-a[i];
+   rank+= (i===focus?(end<0?1.6:end===0?.45:-1)+a[i]*.21:0)
+     +(end<=-LIMIT?2.4:Math.max(-1,-end*.22))+(later===i&&end<0?.48:0)
+     +(start>0?Math.min(a[i],start)*.16:0);
   }
-  return {value:total/rounds,weights:normalized(sum)};
+  rank+=(a.includes(0)?.24:0)+rng()*(b.difficulty===2?1.9:3.3);
+  options.push([rank,a]);
+ }
+ return options.sort((a,b)=>b[0]-a[0])[0][1]
 }
-function lookAhead(b){
-  if(b.over)return valueOfBoard(b);
-  const responses=moves(b,-1);
-  const grid=moves(b,1).map(a=>responses.map(c=>valueOfBoard(transition(b,a,c))));
-  return .15*valueOfBoard(b)+.85*mixed(grid,16).value;
+function fee(b,c){return c<0?0:SPELLS[c][2]-(c===1&&b.used.includes(0)?1:0)}
+function price(b,plan){return plan.reduce((sum,x)=>sum+fee(b,x),0)}
+function valid(b,plan,hold=false){
+ if(b.over||b.pick||plan.length!==3||hold&&b.spent)return false;
+ const v=plan.filter(c=>c>=0);
+ return v.length<=2&&new Set(v).size===v.length&&plan.every(c=>Number.isInteger(c)&&c>=-1&&c<5&&!b.used.includes(c))&&price(b,plan)<=b.mana;
 }
-function prediction(b,others,history){
-  return normalized(others.map(c=>{
-    let mass=1+(c.link?.52:0);
-    for(let k=history.length-1,age=0;k>=0 && age<9;k--,age++){
-      const event=history[k];
-      const w=.85**age;
-      if(event.id===c.id)mass+=1.2*w;
-      if(event.role===c.role)mass+=.32*w;
-      if(k && history[k-1].id===b.e.previous && event.id===c.id)mass+=3*w;
-    }
-    return mass*(c.anchor?.23:1);
-  }));
+function power(b,c,i){
+ if(c===4)return b.pos[i]<0||b.pos[i]===0&&b.up.includes(4)?4:1;
+ return [2+Number(b.up.includes(0)),4,2+Number(b.up.includes(2)),1][c]||0;
 }
-function chooseFor(b,mode,history=[],rng=Math.random){
-  const mine=moves(b,1),opp=moves(b,-1);
-  if(!mine.length || b.over)throw Error('Cannot act outside a round');
-  if(mode==='random')return mine[Math.floor(rng()*mine.length)];
-  if(mode==='expert'){
-    const grid=mine.map(a=>opp.map(c=>lookAhead(transition(b,a,c))));
-    const weights=mixed(grid,84).weights;
-    return drawOption(mine,weights,rng);
-  }
-  const estimate=mode==='reader'?prediction(b,opp,history):normalized(opp.map(c=>c.anchor?.21:1));
-  const bias=mode==='rush'?[1.4,2.05,-.6,.28,-.4]:
-    mode==='guard'?[-.45,-.5,1.3,.03,1.48]:[0,0,0,0,0];
-  const simple=mode==='guard'||mode==='rush';
-  const scores=mine.map(a=>{
-    let mean=0,safest=Infinity;
-    for(let j=0;j<opp.length;j++){
-      const rating=valueOfBoard(transition(b,a,opp[j]));
-      mean+=rating*estimate[j];
-      safest=Math.min(safest,rating);
-    }
-    const caution=mode==='balanced'?.14:mode==='reader'?.055:.035;
-    return mean*(1-caution)+safest*caution+bias[a.id]+(a.link&&simple?.38:0)-(a.anchor?.27:0);
-  });
-  const weights=distribution(scores,simple?1.06:mode==='reader'?.43:.88);
-  return drawOption(mine,weights,rng);
+function project(b,plan,hold){
+ const push=b.reserve.slice(),echo=clean();
+ for(let i=0;i<3;i++){
+  const c=plan[i];if(c<0)continue;
+  push[i]+=power(b,c,i);
+  if(c===2){if(i>0)push[i-1]++;if(i<2)push[i+1]++}
+  if(c===3)echo[i]=b.up.includes(3)?4:2;
+  if(c===1&&b.up.includes(1))echo[i]=2;
+ }
+ const delta=push.map((v,i)=>between(v-b.enemy[i],hold?-1:-9,hold?1:9));
+ const final=b.pos.map((v,i)=>between(v+delta[i],-LIMIT,LIMIT));
+ const points=final.map((v,i)=>Math.sign(v)*((i===b.targets[b.round-1]?1:0)+(Math.abs(v)===LIMIT?2:0)));
+ const gain=[0,0];for(const p of points)gain[p<0?1:0]+=Math.abs(p);
+ const score=b.score.map((s,i)=>s+gain[i]);
+ const pos=final.map(v=>Math.abs(v)===LIMIT?0:v);
+ const over=b.round===LAST||Math.max(...score)>=GOAL;
+ return {push,echo,delta,final,pos,points,gain,score,over,remaining:b.mana-price(b,plan)};
 }
+function resolve(b,plan,hold=false){
+ if(!valid(b,plan,hold))throw Error('非法部署');
+ const result=project(b,plan,hold);
+ const state={...b,score:result.score,pos:result.pos,spent:b.spent||hold,used:plan.filter(c=>c>=0),reserve:result.echo,
+  over:result.over,round:b.round+(result.over?0:1),mana:Math.min(5,result.remaining+3+Number(b.up.includes(5))),
+  pick:!result.over&&(b.round===2||b.round===5)};
+ if(!state.over)state.enemy=incoming(state);
+ return {state,result}
+}
+function talents(b){
+ return shuffle(TALENTS.map((_,i)=>i).filter(i=>!b.up.includes(i)),randomAt(b.seed^Math.imul(b.round,518417))).slice(0,3)
+}
+function enhance(b,id){
+ if(!b.pick||!talents(b).includes(id))throw Error('請從本次強化中選一項');
+ return {...b,up:[...b.up,id],mana:Math.min(5,b.mana+Number(id===5)),pick:false}
+}
+function actions(b){
+ const list=[];
+ for(let x=-1;x<5;x++)for(let y=-1;y<5;y++)for(let z=-1;z<5;z++){
+  if(x>=0&&y>=0&&z>=0)continue;
+  const p=[x,y,z];if(valid(b,p))list.push(p);
+ }
+ return list;
+}
+
 let audioCtx = null;
 let soundEnabled = true;
 
@@ -1356,470 +511,360 @@ function playSfx(type) {
     } catch (e) {}
 }
 
-// Short foil highlights drawn across each revealed spell.
-const fxPaths = {
-  wind: ['M-5 78Q72 83 92 4','M4 93Q60 83 87 35','M14 65Q34 68 53 56'],
-  fire: ['M28 74C-3 55 30 24 55 28S94 58 68 80','M51 88Q82 90 87 57T78 14','M18 66Q-3 58 17 29T39 4'],
-  mirror: ['M-6 13 39 40 103 4','M26 70Q56 97 79 39Q87 21 78 13'],
-  thunder:['M71 -7 44 30 54 29 34 53 42 52 19 89','M49 33 22 39 6 57','M36 51 43 64 64 71 70 82'],
-  crystal:['M11 78 8 45 17 33 23 39 26 79','M31 74 36 28 52 4 60 26 57 83','M64 81 66 44 78 23 87 43 84 73']
-};
-const glints = {
-  wind:[[81,32],[33,73],[17,79]],fire:[[24,32],[68,65],[86,16]],
-  mirror:[[39,40],[73,12],[37,72]],thunder:[[69,3],[36,52],[20,79]],crystal:[[52,7],[81,25],[16,37]]
-};
-function magicFx(type) {
-  const strokes=fxPaths[type].map((d,i)=>
-    `<path class="trace" d="${d}" pathLength="1" style="animation-delay:${.12+i*.055}s;stroke-width:${i===0?2.1:1.2}"/>`).join('');
-  const gleams=glints[type].map(([x,y],i)=>
-    `<g transform="translate(${x} ${y}) scale(${i===0?1:.52})"><path class="glint" style="animation-delay:${.18+i*.08}s" d="M0-9 1.6-1.4 7 0 1.6 1.4 0 9-1.6 1.4-7 0-1.6-1.4Z"/></g>`).join('');
-  const facets=type==='crystal'?'<path class="shard" d="M30 83 36 28 52 4 43 27 42 83ZM67 81 67 42 78 23 72 46 73 81Z"/>':'';
-  return `<i class="sparkle ${type}" aria-hidden="true"></i><svg viewBox="0 0 100 140" class="cast ${type}" aria-hidden="true">${strokes}${facets}${gleams}</svg>`;
-}
 
-
-
-
-const root=document.getElementById('tactics-game');
-const $=id=>root.querySelector('#'+id);
-const symbol = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const storeKey='wood-duel-tactics-1';
-const blankRecord=()=>({win:0,loss:0,draw:0});
-const stats=RIVALS.map(()=>blankRecord());
-let foe=2, storageOK=false;
-let practice=typeof location!=='undefined'&&/[?&]practice=1(?:&|$)/.test(location.search);
-function setMode(learning){
-  practice=learning;
-  try{
-    const url=new URL(location.href);
-    if(learning)url.searchParams.set('practice','1');else url.searchParams.delete('practice');
-    history.replaceState(null,'',url.href);
-  }catch{}
-}
+const $=id=>document.getElementById(id), icon=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const art=c=>`<i class="art ${SPELLS[c][1]}"></i>`;
+const star=`<span class="star">✦</span>`;
+const key='duel-three-roads-v1';
+const records=MODES.map(()=>[0,0,0]);
+let mode=1, practice=new URLSearchParams(location.search).get('practice')==='1',saveOK=true;
 try{
-  const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
-  if(Number.isInteger(saved.foe)&&RIVALS[saved.foe])foe=saved.foe;
-  if(typeof saved.sound==='boolean')soundEnabled=saved.sound;
-  stats.forEach((rec,i)=>{for(const key of Object.keys(rec)){
-    const n=saved.results?.[i]?.[key];if(Number.isSafeInteger(n)&&n>=0)rec[key]=n;
-  }});
-}catch{}
-function save(){
-  if(practice)return;
-  try{localStorage.setItem(storeKey,JSON.stringify({foe,sound:soundEnabled,results:stats}));storageOK=true}
-  catch{storageOK=false}
+ const stored=JSON.parse(localStorage.getItem(key)||'{}');
+ if(Number.isInteger(stored.mode)&&MODES[stored.mode])mode=stored.mode;
+ const sound=stored.sound??JSON.parse(localStorage.getItem('wood-duel-tactics-1')||'{}').sound;
+ if(typeof sound==='boolean')soundEnabled=sound;
+ records.forEach((row,i)=>row.forEach((_,j)=>{
+  let v=stored.rec?.[i]?.[j];if(Number.isSafeInteger(v)&&v>=0)row[j]=v;
+ }));
+}catch{saveOK=false}
+function save(){try{localStorage.setItem(key,JSON.stringify({mode,sound:soundEnabled,rec:records}));saveOK=true}catch{saveOK=false}}
+let b,plan,held,selected=-1,busy=false,undo=[],logs=[],message='',drag=null,panel='',suppress=false;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const focus=()=>b.targets[b.round-1];
+const who=v=>v<0?'red':v>0?'blue':'';
+const ownership=v=>v>0?'我方':v<0?'敵方':'平手';
+const chip=(n,l)=>`<span class="${who(n)}">${l??sign(n)}</span>`;
+const moveDesc=(c)=>[
+ '推 2 格，下一回合火球少耗 1 魔力',
+ '推 4 格'+(b.up.includes(1)?'，下一回合原路再推 2 格':''),
+ '推 2 格，相鄰路線各推 1 格',
+ '推 1 格，下回合原路再推 '+(b.up.includes(3)?4:2)+' 格',
+ '落後'+(b.up.includes(4)?'或平手':'')+'時推 4 格，否則推 1 格'
+][c].replace('推 2 格',b.up.includes(c)&&(c===0||c===2)?'推 3 格':'推 2 格');
+const cardLines=c=>[
+ [`推 ${power(b,0,0)} 格`,'火球省 1 費'],['推 4 格',b.up.includes(1)?'下輪再推 2':'集中突破'],
+ [`推 ${power(b,2,0)} 格`,'鄰路各推 1'],['推 1 格','下輪再推 '+(b.up.includes(3)?4:2)],
+ ['推 1 格',b.up.includes(4)?'未領先推 4':'落後推 4']
+][c];
+function fillCards(){
+ $('cards').innerHTML=SPELLS.map(([name,type],i)=>{
+  const [one,two]=cardLines(i);
+  return `<button class="spell ${type} ${b.up.includes(i)?'enhanced':''}" data-card="${i}" style="--n:${i-2};--d:${Math.abs(i-2)}" aria-label="${name}，${fee(b,i)} 魔力，${moveDesc(i)}">
+  ${art(i)}<b class="cost">${fee(b,i)}</b><div class="lock"></div>
+  <span class="caption"><strong>${name}</strong><b>${one}</b><small>${two}</small></span></button>`
+ }).join('');
 }
-const ui={
-  enemy:$('slot-enemy'),player:$('slot-player'),banner:$('result-banner'),
-  score:$('score-badge'),turn:$('turn-badge'),knot:$('knot-marker'),
-  hand:$('hand-container'),panel:$('panel'),end:$('end-overlay'),
-  sound:$('btn-sound'),restart:$('btn-restart'),anchor:$('anchor'),
-  test:$('forecast'),log:$('log-btn'),rival:$('rival-btn'),rules:$('btn-rules')
-};
-let board, logs=[], arranged=[], sealed=null, anchoring=false, busy=false;
-let revealTimer, settleTimer, lastOpening=-1;
-const back='<div class="card reverse" role="img" aria-label="已蓋牌"><i class="finial"></i><span class="texture"></span><i class="finial"></i></div>';
-const effect=c=>c.role==='attack'?'拉力 '+c.power:c.id===MIRROR?'反彈再 +1':c.id===THUNDER?'破防 +'+c.power:'格擋 +1';
-const fee=c=>c.cost?'−'+c.cost:c.gain?'+'+c.gain:c.id===MIRROR?'免':'0';
-const energyLabel=c=>c.cost?'消耗 '+c.cost+' 魔力':c.gain?'回復 1 魔力':'不耗魔力';
-const names=c=>c.name+'，'+GROUP[c.role]+'，'+effect(c)+'，'+energyLabel(c)+(c.link?'，連招'+CHAINS[board.p.previous]:'');
-const crest=c=>`<span class="crest" aria-hidden="true">${symbol(c.role)}</span>`;
-const art=c=>`<span class="art texture" aria-hidden="true"></span>${crest(c)}<span class="inscription"><span class="spell-name">${c.name}</span><span class="spell-desc">${effect(c)}</span></span>`;
-const costMark=c=>`<span class="cost ${c.cost?'debit':''}">${fee(c)}<i></i></span>`;
-const miniature=c=>`<span class="tile texture ${c.type}" aria-hidden="true"></span>`;
-const linkFor=s=>s.previous<0?'':NAMES[s.previous]+'接'+NAMES[FOLLOW[s.previous]]+'，'+CHAINS[s.previous];
-function mana(s){
-  return `<span class="mana-caption">魔力</span><span class="gems" aria-hidden="true">${[0,1,2].map(i=>'<i class="'+(s.mana>i?'full':'')+'"></i>').join('')}</span><span class="mana-count">${s.mana}/${CAP}</span>`;
+function drawScore(g){
+ $('score').innerHTML=[1,0].map(i=>`<div class="team ${i?'foe':'us'}"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="currentColor" stroke="#ffe1a0" stroke-width="1.8" d="M2 3Q20 3 20 1Q26 3 38 3V26Q37 38 20 46Q3 38 2 26Z"/><path fill="#ffedbf" d="M10 13h4v4h4v-4h4v4h4v-4h4v8l-2 2v10h-5v-6a3 3 0 0 0-6 0v6h-5V23l-2-2Z"/></svg>
+  <div><span>${i?'敵方':'我方'}</span><b>${star} ${b.score[i]} <small>/ 8</small></b></div>${g&&g[i]?`<em>+${g[i]}</em>`:''}</div>`).join('');
 }
-function updateSound(){
-  ui.sound.setAttribute('aria-pressed',String(soundEnabled));
-  ui.sound.title=soundEnabled?'關閉音效':'開啟音效';
-  $('sound-icon').setAttribute('href',soundEnabled?'#i-sound':'#i-mute');
-}
-
-// The physical cards on the back row are public. The front row stays sealed.
-function stackAt(el,id){
-  const c=spell(profile(-1),id);
-  el.innerHTML='<div class="'+c.type+'"><i class="mini-art texture"></i><span><em>待補</em><b>'+c.name+'</b></span></div>';
-}
-function mountStacks(){
-  stackAt($('my-rest'),board.p.rest);
-  stackAt($('foe-rest'),board.e.rest);
-  $('field').dataset.phase='ready';
-}
-const movingOK=()=>typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-let airborne;
-function stopFlight(){
-  if(airborne){airborne.remove();airborne=null}
-}
-function castFrom(button){
-  if(!movingOK()||!button.animate)return;
-  const r=button.getBoundingClientRect(),target=ui.player.getBoundingClientRect();
-  const dx=target.left+target.width/2-r.left-r.width/2;
-  const dy=target.top+target.height/2-r.top-r.height/2;
-  const flying=document.createElement('div');
-  flying.className=button.className.replace('dealt','')+' spell-flight';
-  flying.innerHTML=button.innerHTML;
-  flying.setAttribute('aria-hidden','true');
-  Object.assign(flying.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  stopFlight();airborne=flying;root.appendChild(flying);
-  const arc=flying.animate([
-    {transform:'perspective(850px) rotateX(4deg) rotateZ(-2deg)'},
-    {transform:'perspective(850px) translate3d('+dx*.55+'px,'+(dy*.56-18)+'px,95px) rotateX(27deg) rotateY(23deg) rotateZ(28deg) scale(.77)',offset:.48},
-    {transform:'perspective(850px) translate3d('+dx+'px,'+dy+'px,0px) rotateX(45deg) rotateY(83deg) rotateZ(80deg) scale(.67)',opacity:0}
-  ],{duration:375,easing:'cubic-bezier(.2,.48,.43,1)',fill:'forwards'});
-  arc.onfinish=()=>{flying.remove();if(airborne===flying)airborne=null};
-}
-function tiltCard(ev){
-  const b=ev.currentTarget;
-  if(ev.pointerType!=='mouse'||b.disabled||!movingOK())return;
-  const r=b.getBoundingClientRect();
-  const x=cut((ev.clientX-r.left)/r.width-.5,-.5,.5);
-  const y=cut((ev.clientY-r.top)/r.height-.5,-.5,.5);
-  b.style.setProperty('--rx',(-13*y)+'deg');b.style.setProperty('--ry',(20*x)+'deg');
-  b.style.setProperty('--ax',(-4*x)+'%');b.style.setProperty('--ay',(-4*y)+'%');
-}
-
-function status(){
-  const wins=stats.reduce((n,v)=>n+v.win,0),losses=stats.reduce((n,v)=>n+v.loss,0);
-  ui.score.classList.toggle('training',practice);
-  ui.score.title=practice?'練習局不計戰績，點此切回正式對局':'查看對戰紀錄與對手';
-  ui.score.innerHTML=practice?symbol('reset')+'練習局':`勝 <b>${wins}</b> <i>/</i> 敗 <b>${losses}</b>`;
-  const r=busy&&logs.length&&logs[logs.length-1].after===board?logs.length:Math.min(board.round,LAST);
-  ui.turn.textContent=r===LAST?'最後一回合':'第 '+r+' / '+LAST+' 回合';
-  ui.knot.style.left=(board.pos+LIMIT)/(2*LIMIT)*100+'%';
-  ui.knot.textContent=signed(board.pos);
-  $('wall-light').style.left=ui.knot.style.left;
-  $('field').dataset.tug=String(Math.sign(board.pos));
-  ui.knot.dataset.side=board.pos>0?'player':board.pos<0?'enemy':'';
-  $('our-mana').innerHTML=mana(board.p);
-  $('their-mana').innerHTML=mana(board.e);
-  $('left-edge').classList.toggle('lit',canAnchor(board,1));
-  $('right-edge').classList.toggle('lit',canAnchor(board,-1));
+function drawGoal(){
+ $('goal').innerHTML=`<div class="round">第 <b>${b.round}</b> / 8 回合</div><div class="quest">${star} ${ROADS[focus()]}<strong> +1</strong></div>
+ <p>領先這一路得 1 星</p><p>任一路推滿 4 格<br>破城另得 2 星</p><div class="next">${b.round===8?'最後回合':'下回合　'+ROADS[b.targets[b.round]]}</div>
+ <div id="perks">${b.up.map(i=>`<button data-do="guide">${icon('spark')}${TALENTS[i][0]}</button>`).join('')}</div>`;
+ $('mode').innerHTML=(practice?'練習 · ':'')+MODES[mode]+icon('chevron');
+ $('audio').innerHTML=icon(soundEnabled?'sound':'mute');
+ $('audio').setAttribute('aria-pressed',soundEnabled);
 }
 function slots(){
-  ui.enemy.innerHTML=back;
-  ui.player.innerHTML='<div class="empty">'+symbol(anchoring?'anchor':'hand')+'<span>'+(anchoring?'定錨待發':'等待選牌')+'</span></div>';
-  $('their-title').textContent='對手已蓋牌';
-  $('our-title').textContent=anchoring?'我方定錨':'我方出牌';
+ $('paths').innerHTML=ROADS.map((label,i)=>{
+ const force=b.enemy[i],j=i-1;
+ return `<button class="lane ${i===focus()?'gold':''}" data-lane="${i}" style="--j:${j};--l:${i}">
+ <div class="ribbon"></div>
+ <div class="monster ${force?'':'clear'}"><i class="beast m${force}"></i><span>${CREATURES[force]||'空路'}</span>${force?`<b>↓ ${force}</b>`:''}</div>
+ <div class="progress">
+  <span class="route">${label}${i===focus()?' '+star+' +1':''}</span>
+  <div class="ticks">${[-4,-3,-2,-1,0,1,2,3,4].map(n=>`<i data-step="${n}"></i>`).join('')}</div>
+  <span class="value"></span>
+ </div>
+ <div class="socket"></div><div class="echo"></div>
+ </button>`}).join('');
 }
-function reveal(slot,c){
-  slot.innerHTML=`<div class="card reveal ${c.type}${c.link?' enhanced':''}" role="img" aria-label="${c.name}，${effect(c)}">${art(c)}</div>`+magicFx(c.type);
+function statsLine(r){
+ const [a,e]=r.gain;
+ return `我方 ${chip(1,'+'+a)}${star}　敵方 ${chip(-1,'+'+e)}${star}`;
 }
-function advice(){
-  if(board.round===LAST&&canAnchor(board,1))return anchoring?'定錨後無法追上。再點一次取消定錨。':'最後一手要追回 '+(-board.pos)+' 格才能打平，定錨會輸。';
-  if(anchoring)return '定錨已選，輸贏最多動 1 格。再點可取消。';
-  if(board.round===LAST)return '本回合結束時，戰線在哪邊，哪邊就贏。';
-  if(canAnchor(board,1))return '可選定錨，這一手雙方最多拉 1 格。';
-  if(canAnchor(board,-1))return '對手還能定錨，拉力可能被限在 1 格。';
-  if(practice&&board.round===1)return '練習不計戰績。點「回顧」可重試任一手。';
-  if(board.p.previous<0)return '上方是對手的手牌。點「試算」看每種結果。';
-  const follow=spell(board.p,FOLLOW[board.p.previous]);
-  return follow.usable?linkFor(board.p)+'。':'用風刃或晶壁回魔。上一手的牌會休息一輪。';
-}
-function setAnchor(){
-  const ready=canAnchor(board);
-  ui.anchor.disabled=!ready||busy;
-  ui.anchor.setAttribute('aria-pressed',String(anchoring));
-  ui.anchor.title=board.p.spent?'這局已用過定錨':ready?'先選定錨，再選牌。拉力上限 1 格。':'落後至少 3 格才能使用，每局一次';
-  ui.anchor.querySelector('span').textContent=board.p.spent?'已用':anchoring?'取消':'定錨';
-  $('advice').textContent=advice();
-}
-function paintOptions(highlight=-1){
-  const ours=arranged.map(id=>spell(board.p,id));
-  const theirs=hand(board.e);
-  $('rival-name').textContent=RIVALS[foe].title;
-  $('their-hand').innerHTML=theirs.map(c=>`<span class="small-pick${c.usable?'':' blocked'}${c.link?' combo':''}" title="${c.name} · ${effect(c)} · ${energyLabel(c)}${c.usable?'':' · 魔力不足'}">${miniature(c)}<span>${c.name}</span><b class="pull-preview"></b></span>`).join('');
-  $('their-hand').setAttribute('aria-label','對手可出'+theirs.filter(c=>c.usable).map(c=>c.name).join('、')+'。待補'+NAMES[board.e.rest]);
-  $('waiting').textContent='待補 '+NAMES[board.p.rest];
-  ours.forEach((c,i)=>{
-    const btn=ui.hand.children[i];
-    btn.className='card '+c.type+(c.link?' enhanced':'')+(!c.usable?' locked':'')+(i===highlight?' dealt':'');
-    btn.disabled=!c.usable||busy;
-    btn.title=(c.usable?'':'魔力不足 · ')+names(c);
-    btn.setAttribute('aria-label',names(c)+(c.usable?'':'，魔力不足'));
-    btn.innerHTML=art(c)+costMark(c)+(c.link?'<span class="chain-mark">連招</span>':'')+(!c.usable?'<span class="locked-note">缺 '+(c.cost-board.p.mana)+' 魔</span>':'');
+function preview(planToShow=plan,hover=-1,resolving=false){
+ const r=project(b,planToShow,held),changed=counts(planToShow)>0||held;
+ const previewing=changed||resolving;
+ document.querySelectorAll('.lane').forEach((lane,i)=>{
+  const c=planToShow[i], n=b.pos[i], v=previewing?r.final[i]:n, ch=previewing&&v!==n;
+  lane.classList.toggle('ghost',i===hover);
+  lane.classList.toggle('set',c>=0);
+  lane.classList.toggle('targeted',selected>=0&&canPlace(selected,i));
+  lane.classList.toggle('breach',Math.abs(v)===LIMIT);
+  lane.querySelectorAll('.ticks i').forEach((e,k)=>{
+    let s=k-4;
+    e.className=(s!==0&&Math.sign(s)===Math.sign(v)&&Math.abs(s)<=Math.abs(v)?who(s):'')+(s===v?' pin':'');
   });
-  for(const button of [ui.rival,ui.score,ui.test,ui.rules])button.disabled=busy;
-  ui.log.disabled=busy||!logs.length;
-  setAnchor();
+  lane.querySelector('.value').innerHTML=ch?`${sign(n)}<small> → </small>${chip(v)}`:chip(n);
+  const slot=lane.querySelector('.socket');
+  slot.className='socket'+(c>=0?' filled '+SPELLS[c][1]:'');
+  slot.innerHTML=c>=0?`${art(c)}<span>${SPELLS[c][0]}</span><b>↑ ${r.push[i]}</b>`:`<span class="plus">${icon('cross')}</span>${r.push[i]?`<b>↑ ${r.push[i]}</b>`:''}`;
+  let help=[];
+  if(b.reserve[i])help.push('餘力 '+b.reserve[i]);
+  if(r.push[i]-(c>=0?power(b,c,i):0)-b.reserve[i]>0)help.push('連鎖 +1');
+  lane.querySelector('.echo').textContent=previewing&&r.points[i]?ownership(r.points[i])+' +'+Math.abs(r.points[i])+' 星':help.join(' · ');
+  lane.setAttribute('aria-label',`${ROADS[i]}${i===focus()?'，本輪目標':''}，${CREATURES[b.enemy[i]]||'空路，敵方'}攻勢 ${b.enemy[i]}，目前 ${sign(n)}，${c>=0?SPELLS[c][0]:'空位'}，我方推力 ${r.push[i]}，結算 ${sign(r.final[i])}`);
+ });
+ const out=$('callout');
+ if(resolving){out.innerHTML=`${statsLine(r)}　${r.final.some(v=>Math.abs(v)===4)?'破城！戰線歸零':'戰線推移'}`;return}
+ if(hover>=0){out.innerHTML=`${ROADS[hover]} ${SPELLS[selected][0]}<i></i>預計 ${statsLine(r)}`;return}
+ if(selected>=0){out.innerHTML=`<b>${SPELLS[selected][0]}</b> ${moveDesc(selected)}<i></i>選一路施放`;return}
+ if(message){out.textContent=message;return}
+ out.innerHTML=changed?`預計 ${statsLine(r)}<i></i>${held?'定錨 · 最多移動 1 格':counts(plan)<2?'可再出一張或結算':'點場上卡牌可收回'}`:
+ `${star} ${ROADS[focus()]}領先得 1 星<i></i>選魔法，再點路線，最多兩張`;
 }
-function hover(i){
-  if(busy||board.over)return;
-  const c=i<0?null:spell(board.p,arranged[i]);
-  const strip=$('their-hand');
-  strip.classList.toggle('preview-on',!!c?.usable);
-  const theirs=hand(board.e);
-  for(let j=0;j<theirs.length;j++){
-    const target=strip.children[j].querySelector('.pull-preview'),e=theirs[j];
-    if(!c?.usable||!e.usable){target.textContent='';continue}
-    const next=transition(board,{...c,anchor:anchoring},e);
-    const n=next.pos-board.pos;
-    target.textContent=signed(n);
-    target.dataset.sign=Math.sign(n);
-  }
-  $('advice').textContent=c?.usable?(canAnchor(board,-1)?'上方數字先按對手未定錨計算。':c.name+'對各牌的格數顯示在上方，正數往右。'):advice();
+function canPlace(c,i){
+ if(c<0)return false;
+ const a=plan.slice();a[i]=c;return valid(b,a,held)
 }
-function startTurn(highlight=-1,repeat=null){
-  busy=false;anchoring=false;
-  $('their-hand').classList.remove('preview-on');
-  // No selection, focus, pointer data or forecast is passed to the opponent.
-  sealed=repeat||Object.freeze(chooseFor(flipSide(board),RIVALS[foe].id,logs.map(item=>item.p)));
-  stopFlight();mountStacks();status();slots();paintOptions(highlight);
-  const last=logs[logs.length-1];
-  if(repeat){
-    ui.banner.textContent='重試第 '+board.round+' 回合，對手仍出'+repeat.name+(repeat.anchor?'並定錨':'')+'。';
-    return;
-  }
-  ui.banner.textContent=last?(last.p.anchor?'我方定錨 · ':last.e.anchor?'對手定錨 · ':'上回合 · ')+'對手'+last.e.name+'，'+(board.pos===last.before.pos?'平手':(board.pos>last.before.pos?'我方':'對手')+'拉了 '+Math.abs(board.pos-last.before.pos)+' 格')+'。':'雙方同時翻牌，先拉到右端 +6 獲勝。';
+function blocked(c){
+ if(plan.includes(c))return '已部署';
+ if(b.used.includes(c))return '冷卻';
+ if(![0,1,2].some(i=>canPlace(c,i)))return '缺魔';
+ return '';
 }
-
-
-function oneRow(c){
-  const rules=['遇落雷拉 2 格。無論勝負都回 1 魔。','消耗 1 魔，遇落雷拉 3 格。','消耗 2 魔，反彈風刃或火球的拉力，再多拉 1 格。','擊破兩種防禦，拉 3 格。不花魔力。','擋下進攻，拉 1 格。無論勝負都回 1 魔。'];
-  return `<div class="guide-row">${miniature(c)}<span class="guide-title"><b>${c.name}</b><small>${symbol(c.role)}${GROUP[c.role]}</small></span><p>${rules[c.id]}</p></div>`;
+function display(){
+ const mana=b.mana-price(b,plan);
+ $('mana').innerHTML=`<span>魔力 <b>${mana}</b><small> / 5</small></span><div>${[1,2,3,4,5].map(i=>`<i class="${i<=mana?'lit':''}"></i>`).join('')}</div>`;
+ $('hold').innerHTML=icon('anchor')+(b.spent?'已定錨':held?'取消定錨':'定錨');
+ $('hold').disabled=b.spent||busy;
+ $('hold').setAttribute('aria-pressed',held);
+ $('hold').title='每局一次，本回合每路最多移動一格';
+ $('game').classList.toggle('anchored',held);
+ $('undo').disabled=busy||(!undo.length&&selected<0);
+ $('confirm').disabled=busy;
+ $('confirm').innerHTML=busy?'交鋒中':counts(plan)?'結算回合 '+icon('arrow'):'結束回合 '+icon('arrow');
+ $('review').disabled=busy||!logs.length;
+ $('cards').querySelectorAll('button').forEach((e,c)=>{
+  const reason=blocked(c);
+  e.classList.toggle('picked',c===selected);e.classList.toggle('dim',!!reason);
+  e.setAttribute('aria-pressed',c===selected);e.setAttribute('aria-disabled',reason==='冷卻'||reason==='缺魔'||busy);
+  e.querySelector('.lock').textContent=reason;
+  e.querySelector('.cost').classList.toggle('discount',c===1&&b.used.includes(0));
+  e.title=reason?reason+' · '+moveDesc(c):moveDesc(c);
+ });
+ preview();
 }
-function rules(){
-  return `<p>紅城在左，青城在右。你守右城。選一張手牌，雙方同時翻開。把橋上的金色戰線拉到右端 <b class="player">+6</b> 就贏，被拉到 <b class="enemy">−6</b> 就輸。若第 12 回合還沒到端點，領先的一方獲勝，居中就平手。</p>
-  <h3>讀對手的牌</h3>
-  <p>橋上每側各有兩個牌位。前排翻開這一手，後排放下一張要補進來的牌。雙方各有五種牌，四張在手，一張待補。用過的牌下回合休息，原本待補的牌接替它。上方顯示對手四張牌，劃線代表缺魔，金色標記代表可連招。電腦在你選牌前就已蓋牌。</p>
-  <h3>魔力與攻防</h3>
-  <p>起始 1 魔，上限 3 魔。牌角標記回魔或耗魔，這些加減無論勝負都生效。灰色手牌要先回魔才能出。</p>
-  <div id="spell-guide">${ORDER.map(id=>oneRow(spell(profile(-1),id))).join('')}</div>
-  <p>雙方進攻時，拉力大的一方拉動差額。拉力相同、雙方都防禦或都用落雷，戰線不動。鏡返會連同強化的拉力一起反彈。</p>
-  <h3>連招只看上一手</h3>
-  <p>不論上一手輸贏，都可接亮起的牌，也可以故意換招。兩邊適用相同規則。</p>
-  <div class="chain-list">${[WIND,FIRE,WALL,MIRROR,THUNDER].map(id=>`<div><span>${NAMES[id]} → ${NAMES[FOLLOW[id]]}</span><b>${CHAINS[id]}</b></div>`).join('')}</div>
-  <h3>定錨與試算</h3>
-  <p>每方每局可以定錨一次。落後至少 3 格時，先點「定錨」再出牌，這一手雙方最多只能拉 1 格，魔力和連招照算。落後 5 格仍可能輸。</p>
-  <p class="rule-note">想知道出哪張最穩，先看「試算」。點對手名稱可換對手或開練習局。練習時，到「回顧」展開任一回合，就能保留對手當時的選擇，換一張牌重試。</p>`;
-}
-// Derive one observation only from cards and energy that both players can see.
-function tableHint(us,them){
-  const ours=us.filter(c=>c.usable),theirs=them.filter(c=>c.usable);
-  const my=id=>ours.find(c=>c.id===id),op=id=>theirs.find(c=>c.id===id);
-  const guards=ours.filter(c=>c.role==='guard');
-  const fire=my(FIRE),mirror=my(MIRROR),storm=my(THUNDER);
-  if(anchoring&&board.round===LAST)return '這是最後一手。你落後至少 3 格，定錨後最多拉回 1 格，一定會輸。關閉試算後可以取消定錨。';
-  if(anchoring)return board.pos===-5?'這手最多動一格。再退一格仍會輸，定錨也會限制你的反攻。':'定錨也會限制你的反攻。趁這手回魔，或留到下一手再用？';
-  if(board.round===LAST){
-    const win=ours.filter(a=>theirs.every(e=>transition(board,a,e).pos>0&&(!canAnchor(board,-1)||transition(board,a,{...e,anchor:true}).pos>0)));
-    if(win.length)return '你有辦法守住勝局。找出整列都標「勝」的牌，即使對手定錨也能贏。';
-    return board.pos<0?'最後一手要拉回 '+(1-board.pos)+' 格才能獲勝。只拉平算和局。':board.pos>0?'你領先 '+board.pos+' 格。看標有「敗」的格子，找出哪些出法可能被逆轉。':'最後一手，戰線留在中間算平手。回魔和下一手連招已經沒有用處。';
-  }
-  if(board.e.rest===THUNDER&&guards.length)return '落雷正在對手的待補區。這手出'+guards.map(c=>c.name).join('或')+'都不會失分，但對手也可能趁這手準備連招。';
-  if(board.e.previous===WALL&&op(MIRROR)&&storm)return '對手剛出晶壁，這手能免費鏡返。落雷能破防，但要留意對手的進攻牌。';
-  if(fire?.link&&op(MIRROR))return '火球已強化。遇落雷能拉 4 格，遇鏡返會被反彈 5 格。表中已計入距離終點的格數。';
-  if(op(FIRE)?.link&&mirror)return '對手的火球亮起了，你能用鏡返反擊。先看對手有沒有落雷，免得反被破防。';
-  if(board.e.mana===0&&!op(MIRROR))return '對手沒有魔力，這手不能用火球和鏡返。看清楚剩下的牌，再決定要不要冒險。';
-  if(board.p.previous<0&&fire&&my(WIND))return '火球比風刃多 1 點拉力，卻要耗魔。先打風刃能回魔，還會讓下回合的火球升到 4 點。';
-  if(!op(MIRROR)&&my(WIND))return '對手這手不能用鏡返。趁機打風刃能回魔，也能強化下回合的火球。';
-  if(!storm&&op(WALL))return '你的落雷正在待補，對手出晶壁就不會失分。這手也可以為下一回合蓄魔。';
-  if(mirror&&op(THUNDER))return '鏡返能反彈進攻，卻擋不住落雷。這手用了鏡返，下一回合就得讓它休息。';
-  if(my(WALL))return '晶壁這手能回魔，下回合還能免費鏡返。對手也看得到這條連招。';
-  return '出過的牌會休息一回合。試想打完這手後，對方能放心出哪一張？';
-}
-function forecast(){
-  const us=arranged.map(id=>spell(board.p,id)),them=hand(board.e);
-  const tag=c=>`<span class="key-card ${c.usable?'':'blocked'}">${miniature(c)}${c.name}</span>`;
-  const rows=us.map(c=>{
-    const a={...c,anchor:anchoring};
-    const cells=them.map(d=>{
-      if(!c.usable||!d.usable)return '<td class="forbidden" aria-label="缺魔">—</td>';
-      const r=transition(board,a,d),n=r.pos-board.pos;
-      const result=r.over?(r.pos===0?'和':r.pos>0?'勝':'敗'):'';
-      const tint=Math.sign(r.over?r.pos:n);
-      return `<td data-sign="${tint}" aria-label="${c.name}對${d.name}，移動${signed(n)}格，${result}">${signed(n)}${result?'<small>'+result+'</small>':''}</td>`;
-    }).join('');
-    return `<tr><th scope="row">${tag(c)}</th>${cells}</tr>`;
-  }).join('');
-  return `<p>左邊是你的牌，上方是對手的牌。正數往右拉，負數往左拉。灰線表示該牌缺魔。</p>
-    <div class="forecast-note"><span>目前 ${signed(board.pos)} 格</span><span>第 ${board.round} / ${LAST} 回合</span></div>
-    <table class="matrix" aria-label="從我方角度計算的戰線移動格數"><thead><tr><th>我方</th>${them.map(c=>'<th scope="col">'+tag(c)+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p class="board-read"><b>看牌</b>${tableHint(us,them)}</p>
-    <p class="rule-note">${anchoring?'已計入我方定錨，這手最多移動 1 格。':canAnchor(board,-1)?'表內按對手未定錨計算。如果對手定錨，本回合最多移動 1 格。':canAnchor(board)?'尚未計入定錨。關閉後可先選定錨，再出牌。':'表格顯示所有可能結果，沒有透露對手蓋住的牌。'}</p>
-    <div class="link-summary"><div><b>我方</b>　${linkFor(board.p)||'開局尚無連招'}</div><div><b>對手</b>　${linkFor(board.e)||'開局尚無連招'}</div></div>`;
-}
-function trail(){
-  if(!logs.length)return '';
-  const pts=[0,...logs.map(l=>l.after.pos)];
-  const points=pts.map((v,i)=>[12+i*268/(pts.length-1),40-v*5]);
-  const path=points.map(p=>p.join(',')).join(' ');
-  return `<svg class="trail" viewBox="0 0 294 80" role="img" aria-label="戰線位置依序為 ${pts.map(signed).join('、')}">
-     <path d="M12 10H280M12 70H280" stroke="currentColor" opacity=".15" fill="none"/>
-     <path d="M12 40H280" stroke="currentColor" opacity=".55" stroke-dasharray="3 3"/>
-     <polyline points="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-     ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===pts.length-1?4:2.5}" fill="${pts[i]>0?'#196849':pts[i]<0?'#ab422f':'#97692c'}"/>`).join('')}
-   </svg>`;
-}
-function recap(){
-  return `<div class="trailbox"><div class="hintline"><b>戰線走勢</b>上方是我方領先</div>${trail()}</div><p class="rule-note">${practice?'展開一手就能重試。這一手對手出牌不變，往後的回合重新打。':board.over?'展開任一手，可從當時的牌面開始練習。原戰績保留。':'點一回合，看當時的魔力和其他出牌結果。'}</p>
-    <div class="log-list">${logs.slice().reverse().map(({before,p,e,after})=>{
-      const n=after.pos-before.pos;
-      const options=hand(before.p).filter(c=>c.usable).map(c=>{
-        const r=transition(before,{...c,anchor:p.anchor},e);
-        return `<span${p.id===c.id?' class="actual"':''}>${c.name} ${signed(r.pos-before.pos)}</span>`;
-      }).join('');
-      const mark=(p.anchor?'我方定錨。':e.anchor?'對手定錨。':'')+(p.link?'我方連招。':'')+(e.link?'對手連招。':'');
-      return `<details><summary><span>${before.round}</span><span>我方 ${p.name}</span><span>對手 ${e.name}</span><b data-sign="${Math.sign(n)}">${signed(n)} 格</b></summary>
-        <p>${mark}${reason(p,e)}。戰線 ${signed(before.pos)} → ${signed(after.pos)}。</p>
-        <p>我方魔力 ${before.p.mana} → ${after.p.mana}，對手 ${before.e.mana} → ${after.e.mana}。</p>
-        <p>對手出${e.name}，定錨選擇不變時</p><div class="alternatives">${options}</div>
-        ${practice||board.over?'<button type="button" class="revisit" data-rewind="'+(before.round-1)+'">'+symbol('reset')+(practice?'重試這一手':'從這一手開始練習')+'</button>':''}</details>`;
-    }).join('')}</div>`;
-}
-function rivals(){
-  const badges=stats.filter(t=>t.win>0).length;
-  return `<div class="collection"><strong>${symbol('star')} 已擊敗 ${badges} / 5</strong><span>${badges===5?'五位對手都已擊敗':'擊敗不同對手收集星章'}</span></div>
-   <button type="button" data-mode="toggle" class="mode-button">${symbol('reset')}${practice?'結束練習，開新對局':'開一局練習，不計戰績'}</button>
-   <p class="mode-note">${practice?'練習時，從「回顧」能重試任一手。切換對手會繼續練習。':'練習局可回到任一手，換張牌再試。切換模式會重新開局。'}</p>
-   <div class="profiles">${RIVALS.map((r,i)=>{
-     const t=stats[i];
-     return `<button type="button" data-rival="${i}" class="profile${i===foe?' selected':''}">
-       <span class="emblem ${t.win?'awarded':''}">${symbol(t.win?'star':r.icon)}</span>
-       <span><span class="profile-title"><b>${r.title}${i===foe?' · 目前':''}</b><small>${t.win} 勝 ${t.loss} 敗 ${t.draw} 和</small></span><span class="profile-copy">${r.text}</span></span></button>`;
-   }).join('')}</div><p class="rule-note">${board.over?'選擇對手就能開始新的一局。':'改選其他對手會重新開局，本局不計勝負。'}${practice?'練習不會改變星章或戰績。':storageOK?'戰績存在此瀏覽器。':'此環境僅保留本次遊玩紀錄。'}</p>`;
-}
-function showPanel(view){
-  if(busy&&!board.over)return;
-  const entries={rules:['玩法與連招',rules],forecast:['出牌試算',forecast],review:['對局回顧',recap],rivals:['選擇對手',rivals]};
-  const [title,render]=entries[view];
-  $('panel-title').textContent=title;
-  $('panel-content').innerHTML=render();
-  if(!ui.panel.open)ui.panel.showModal();
-  ui.panel.scrollTop=0;
+function redraw(){
+ selected=-1;busy=false;held=false;undo=[];plan=blank();message='';
+ $('game').classList.remove('resolving');
+ drawGoal();drawScore();slots();fillCards();display()
 }
 
 
-function showEnd(){
-  const sign=Math.sign(board.pos),row=stats[foe];
-  const unlocked=sign>0&&!row.win;
-  if(!practice){
-    row[sign>0?'win':sign<0?'loss':'draw']++;
-    save();
-  }
-  status();
-  if(sign)playSfx(sign>0?'win':'lose');
-  ui.end.style.setProperty('--tone',sign>0?'#1d6553':sign<0?'#964235':'#79511f');
-  $('end-title').textContent=sign>0?'你贏了！':sign<0?'這局對手獲勝':'雙方平手';
-  $('end-subtitle').textContent=Math.abs(board.pos)===LIMIT?
-    '第 '+logs.length+' 回合，戰線抵達 '+signed(board.pos)+'。':
-    sign?'打滿 12 回合，'+(sign>0?'我方':'對手')+'領先 '+Math.abs(board.pos)+' 格。':'打滿 12 回合，戰線留在中央。';
-  $('end-trail').innerHTML=trail();
-  $('end-summary').textContent=practice?'練習局不計戰績。回顧時可重試任一手。':unlocked?'取得'+RIVALS[foe].title+'星章 · '+stats.filter(t=>t.win).length+' / 5':
-     '對戰'+RIVALS[foe].title+' · '+row.win+' 勝 '+row.loss+' 敗 '+row.draw+' 和';
-  if(ui.panel.open)ui.panel.close();
-  ui.end.showModal();
+function benefits(){
+ return b.up.length?`<h3>本局已強化</h3>${b.up.map(i=>`<p><b>${TALENTS[i][0]}</b>　${TALENTS[i][1]}</p>`).join('')}`:''
 }
-function play(i,keyboard=false){
-  if(busy||board.over||ui.panel.open||ui.end.open||!sealed)return;
-  const card=spell(board.p,arranged[i]);
-  if(!card.usable)return;
-  const p={...card,anchor:anchoring&&canAnchor(board)},e=sealed,before=board;
-  hover(-1);
-  sealed=null;busy=true;
-  castFrom(ui.hand.children[i]);
-  $('field').dataset.phase='casting';
-  for(const btn of ui.hand.children){btn.classList.remove('dealt');btn.disabled=true}
-  for(const btn of [ui.log,ui.test,ui.rules,ui.rival,ui.score,ui.anchor])btn.disabled=true;
-  ui.player.innerHTML=back;
-  ui.banner.textContent='雙方已蓋牌。';
-  $('advice').textContent='這一手結束後，補進'+NAMES[before.p.rest]+'。';
-  playSfx('flip');
-  revealTimer=setTimeout(()=>{
-    stopFlight();
-    $('field').dataset.phase='up';
-    reveal(ui.player,p);reveal(ui.enemy,e);
-    $('their-title').textContent='對手'+(e.anchor?'定錨':e.link?'連招':'出牌');
-    $('our-title').textContent='我方'+(p.anchor?'定錨':p.link?'連招':'出牌');
-    board=transition(before,p,e);
-    logs.push({before,p,e,after:board,order:arranged.slice()});
-    ui.banner.textContent=describe(before,board,p,e);
-    $('advice').textContent='我方魔力 '+before.p.mana+' → '+board.p.mana+'　對手魔力 '+before.e.mana+' → '+board.e.mana;
-    status();playSfx('hit');
-    settleTimer=setTimeout(()=>{
-      if(board.over){showEnd();return}
-      arranged[i]=before.p.rest;
-      startTurn(i);
-      if(keyboard&&document.activeElement===document.body)Array.from(ui.hand.children).find(b=>!b.disabled)?.focus({preventScroll:true});
-    },board.over?1480:1760);
-  },390);
+function guide(){
+ return `<p class="lead">藍色是你。選一張牌，點橋上的路線，或直接把牌拖過去。每回合最多兩張，每路一張。點已放的牌可以收回。</p>
+ <h3>拿到 8 星就贏</h3>
+ <p>各路分別結算。你的推力減去敵方紅色數字，再加上這路原本的進度。正數是你領先，負數是敵方領先。部署後，箭頭右邊就是預計結果。</p>
+ <p>${star} 每回合金色要道的領先者拿 1 星，平手都不拿。任何路到達 +4 或 −4，攻破對方城門另拿 2 星，該路歸零。兩種分數可以一起拿。</p>
+ <p>例如左路原本 +2，火球推 4 格，敵方霜狼推 2 格。結算為 +4，拿 2 星。若左路也是金色要道，這手共拿 3 星。</p>
+ <p>有人達到 8 星或打完第 8 回合就結束。比較雙方總星數，星數一樣算平手。</p>
+ <h3>留下下一手</h3>
+ <p>每輪回復 ${b.up.includes(5)?4:3} 魔力，最多存 5。用過的牌下一輪冷卻。第 2、5 回合後各選一項強化，效果持續到本局結束。</p>
+ <p>${icon('anchor')} 定錨每局一次，讓本輪每路雙方的淨移動都不超過 1 格。已經到 3 格時仍可能破城。結算前可以取消。</p>
+ ${benefits()}<h3>魔法手冊</h3>
+ ${SPELLS.map(([name,,cost],c)=>`<div class="spellrow">${art(c)}<b>${name} · ${cost} 費</b><span>${moveDesc(c)}</span></div>`).join('')}
+ <p>電腦會根據戰線調整下一波攻勢。每回合開始後敵方部署就固定了。點路線可查看推力明細。</p>`
 }
-function replayFrom(index){
-  const selected=logs[index];
-  if(!selected||(!practice&&!board.over)||!ui.panel.open)return;
-  clearTimeout(revealTimer);clearTimeout(settleTimer);
-  ui.panel.close();
-  if(ui.end.open)ui.end.close();
-  setMode(true);
-  board=selected.before;
-  arranged=selected.order.slice();
-  logs=logs.slice(0,index);
-  startTurn(-1,selected.e);
+function report(x=project(b,plan,held)){
+ return `<div class="summary">${statsLine(x)}</div>`+x.final.map((v,i)=>`<div class="line"><b>${ROADS[i]}${focus()===i?star:''}</b><span>${sign(b.pos[i])} ＋ ${x.push[i]} − ${b.enemy[i]} ${held?'定錨後':'＝'} ${chip(v)}</span><b>${x.points[i]?ownership(x.points[i])+' +'+Math.abs(x.points[i]):'—'}</b></div>`).join('')+
+ (x.over?`<p>對局將結束，預計 ${x.score.join(' 比 ')}。</p>`:`<p>下回合魔力 ${Math.min(5,x.remaining+3+Number(b.up.includes(5)))} / 5。${plan.some(c=>c>=0)?'本輪打出的牌下輪冷卻。':''}</p>`)
 }
-function resetGame(){
-  clearTimeout(revealTimer);clearTimeout(settleTimer);
-  if(ui.panel.open)ui.panel.close();
-  if(ui.end.open)ui.end.close();
-  const available=[MIRROR,FIRE,WALL].filter(id=>id!==lastOpening);
-  lastOpening=lastOpening<0?MIRROR:available[Math.floor(Math.random()*available.length)];
-  board=gameStart(lastOpening);
-  logs=[];
-  arranged=hand(board.p).map(c=>c.id);
-  startTurn();
+function pickMode(){
+ return `<p>切換難度或模式會開始新對局。練習不計戰績，可以回到任一手重試。</p>
+ <div class="modes">${MODES.map((m,k)=>`<button class="choice ${mode===k?'current':''}" data-mode="${k}"><b>${m}</b>${['敵人較少','穩定增援','集中破城'][k]}<small>${records[k][0]} 勝 ${records[k][1]} 敗 ${records[k][2]} 平</small></button>`).join('')}</div>
+ <button class="primary" data-do="switch">${practice?'切回正式對局':'改玩練習局'}</button>
+ ${saveOK?'<p>三路攻城的戰績獨立計算，保存在此瀏覽器。</p>':'<p>這個瀏覽器無法保存戰績。</p>'}`
 }
-function init(){
-  for(let i=0;i<4;i++){
-    const button=document.createElement('button');
-    button.type='button';
-    button.addEventListener('pointermove',tiltCard);
-    button.addEventListener('click',event=>play(i,event.detail===0));
-    button.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')hover(i)});
-    button.addEventListener('pointerleave',()=>hover(-1));
-    button.addEventListener('focus',()=>hover(i));
-    button.addEventListener('blur',()=>hover(-1));
-    ui.hand.appendChild(button);
-  }
-  function press(el,action){el.addEventListener('click',action)}
-  press(ui.anchor,()=>{
-    if(busy||!canAnchor(board))return;
-    anchoring=!anchoring;
-    setAnchor();slots();
-  });
-  press(ui.test,()=>showPanel('forecast'));
-  press(ui.log,()=>showPanel('review'));
-  press(ui.rules,()=>showPanel('rules'));
-  press(ui.score,()=>showPanel('rivals'));
-  press(ui.rival,()=>showPanel('rivals'));
-  press($('dismiss'),()=>ui.panel.close());
-  press(ui.panel,event=>{if(event.target===ui.panel)ui.panel.close()});
-  press($('panel-content'),event=>{
-    const button=event.target.closest('button');
-    if(!button)return;
-    if(button.dataset.rewind!==undefined){replayFrom(Number(button.dataset.rewind));return}
-    if(button.dataset.mode!==undefined){
-      setMode(!practice);
-      resetGame();
-      return;
-    }
-    const index=Number(button.dataset.rival);
-    if(index===foe&&!board.over){ui.panel.close();return}
-    if(!RIVALS[index])return;
-    foe=index;save();resetGame();
-  });
-  press(ui.sound,()=>{soundEnabled=!soundEnabled;updateSound();save()});
-  press(ui.restart,resetGame);
-  press($('btn-play-again'),resetGame);
-  press($('review'),()=>showPanel('review'));
-  press($('change'),()=>showPanel('rivals'));
-  ui.end.addEventListener('cancel',event=>{event.preventDefault();resetGame()});
-  updateSound();
-  save();
-  resetGame();
+function historyMarkup(){
+ return logs.slice().reverse().map((x,idx)=>{
+ const {before,order,hold,read}=x,round=before.round;
+ return `<details ${idx===0?'open':''}><summary>第 ${round} 回合　${ROADS[before.targets[round-1]]} ${star}　${statsLine(read)}</summary>
+ ${order.map((c,i)=>`<div class="line"><b>${ROADS[i]}</b><span>${c<0?(read.push[i]?'支援':'空路'):SPELLS[c][0]} ${read.push[i]} 對 ${before.enemy[i]}</span><b>${sign(before.pos[i])} → ${chip(read.final[i])}${Math.abs(read.final[i])===4?' 破城':''}</b></div>`).join('')}
+ <p>${hold?'使用定錨。':''}魔力 ${before.mana} → ${read.remaining}　累計 ${read.score[0]} 比 ${read.score[1]}</p>
+ <button class="action" data-retry="${logs.length-1-idx}">${practice?'重試這一手':'在練習局重試'}</button></details>`
+ }).join('')
 }
-init();
+function openSheet(kind,lane=0){
+ let title,content;
+ panel=kind;
+ const x=project(b,plan,held);
+ switch(kind){
+ case 'guide': title='三路攻城玩法';content=guide();break;
+ case 'mode': title='對局與戰績';content=pickMode();break;
+ case 'log': title='對局回顧';content=`<p>重試會保留當時的敵方部署，從那一手重新打。</p>`+historyMarkup();break;
+ case 'lane':
+  title=ROADS[lane]+'戰況';content=`<p>${lane===focus()?'本回合領先這路可得 1 星。':''}目前 ${sign(b.pos[lane])}，敵方${CREATURES[b.enemy[lane]]}推力為 ${b.enemy[lane]}。${b.reserve[lane]?'已繼承上回合 '+b.reserve[lane]+' 格推力。':''}</p><p>先選下方一張魔法，再點要部署的路線。</p><h3>目前部署結算預覽</h3>`+report();break;
+ case 'pass':title='這回合不出牌？';content=report()+`<button class="primary" data-do="skip">保留魔力，直接結算</button>`;break;
+ case 'restart':title='重新開局？';content=`<p>這局會結束，不計入戰績。</p><button class="primary" data-do="new">全新戰局</button><button class="action" data-do="again">同一開局再試一次 · 練習</button>`;break;
+ case 'pick':title='選一項魔法強化';content=`<p>剛才${statsLine(logs.at(-1).read)}。第 ${b.round} 回合爭奪${ROADS[focus()]}，敵方攻勢從左到右為 ${b.enemy.join('、')}。強化持續到本局結束。</p>`+talents(b).map(i=>`<button class="talent" data-pick="${i}">${i===5?icon('spark'):art(TALENTS[i][2])}<span><b>${TALENTS[i][0]}</b>${TALENTS[i][1]}</span>${icon('arrow')}</button>`).join('');break;
+ case 'end':title=b.score[0]===b.score[1]?'雙城平手':b.score[0]>b.score[1]?'你贏了！':'敵方獲勝';
+  content=`<p class="tally">我方 ${chip(1,b.score[0])}　比　${chip(-1,b.score[1])} 敵方</p>
+  <p>${MODES[mode]} · 共 ${b.round} 回合 · ${practice?'練習不計戰績':records[mode][0]+' 勝 '+records[mode][1]+' 敗 '+records[mode][2]+' 平'}</p>
+  <button class="primary" data-do="new">再玩一局</button>
+  <button class="action" data-do="mode">更換難度或模式</button><h3>對局回顧</h3>${historyMarkup()}`;break;
+ default:return
+ }
+ const dlg=$('sheet');
+ dlg.innerHTML=`<div class="sheetbar"><h2 id="title">${title}</h2>${kind==='pick'||kind==='end'?'':`<button class="dismiss" data-do="close" aria-label="關閉">${icon('cross')}</button>`}</div><div class="content">${content}</div>`;
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;
+}
+function closeSheet(){
+ if(panel==='pick'||panel==='end')return;
+ if(b.over){openSheet('end');return}
+ panel='';$('sheet').close()
+}
 
-})();
-</script>
-</body>
-</html>
+
+function newMatch(seed=Math.floor(Math.random()*2147483646)){
+ $('sheet').close();panel='';logs=[];b=initial(seed,mode);redraw()
+}
+function usePractice(isPractice){
+ practice=isPractice;
+ try{let url=new URL(location.href);
+ if(practice)url.searchParams.set('practice','1');else url.searchParams.delete('practice');
+ history.replaceState(null,'',url.href)}catch{}
+}
+function choose(c){
+ if(busy)return;
+ message='';
+ if(plan.includes(c)){removeAt(plan.indexOf(c));return}
+ const problem=blocked(c);
+ if(problem){message=SPELLS[c][0]+(problem==='冷卻'?'正在冷卻，下一輪可用。':'魔力不足，先撤回其他部署。');selected=-1;display();return}
+ selected=selected===c?-1:c;display();playSfx('flip')
+}
+const remember=()=>undo.push({plan:plan.slice(),held});
+function removeAt(i){
+ remember();plan[i]=-1;selected=-1;message='';display()
+}
+function place(i){
+ if(busy)return;
+ if(selected<0){if(plan[i]>=0)removeAt(i);else openSheet('lane',i);return}
+ if(!canPlace(selected,i)){
+  $('callout').textContent=counts(plan)===2&&plan[i]<0?'一次最多兩張。請改點已放的牌，或先撤回。':'魔力不足。改點已放的牌來替換。';return
+ }
+ const id=selected;
+ remember();plan[i]=id;selected=-1;message='';display();playSfx('flip');
+ const origin=$('cards').children[id].getBoundingClientRect();
+ const slot=$('paths').children[i].querySelector('.socket'),dest=slot.getBoundingClientRect();
+ if(still()||!slot.animate)return;
+ const x=origin.x+origin.width/2-dest.x-dest.width/2,y=origin.y+origin.height/2-dest.y-dest.height/2;
+ slot.animate([{transform:'translate(-50%,-50%) translate('+x+'px,'+y+'px) rotateX(-22deg) scale(.76)',opacity:.55},{transform:'translate(-50%,-60%) rotateX(-8deg) scale(1.08)',offset:.76},{transform:getComputedStyle(slot).transform}],{duration:320,easing:'ease-out'})
+}
+function reverse(){
+ message='';
+ if(selected>=0)selected=-1;
+ else if(undo.length)({plan,held}=undo.pop());
+ display()
+}
+function finish(){
+ if(busy||b.over||b.pick||!valid(b,plan,held))return;
+ busy=true;selected=-1;message='';
+ const before=b,order=plan.slice(),hold=held;
+ const {state,result}=resolve(b,order,hold);
+ display();drawScore(result.gain);preview(order,-1,true);
+ $('game').classList.add('resolving');
+ playSfx('hit');
+ const delay=still()?180:1150;
+ setTimeout(()=>{
+  logs.push({before,order,hold,read:result});
+  b=state;redraw();
+  if(b.over){
+   if(!practice){records[mode][b.score[0]>b.score[1]?0:b.score[0]===b.score[1]?2:1]++;save()}
+   playSfx(b.score[0]>b.score[1]?'win':'lose');openSheet('end')
+  }else if(b.pick){openSheet('pick')}
+  else $('callout').innerHTML=`上回合 ${statsLine(result)}<i></i>${star} 這輪搶${ROADS[focus()]}`
+ },delay);
+}
+function act(type){
+ switch(type){
+ case 'audio':soundEnabled=!soundEnabled;drawGoal();if(!practice)save();playSfx('flip');break;
+ case 'close':closeSheet();break;
+ case 'hold':
+  if(b.spent)return;remember();selected=-1;held=!held;
+  message='';display();break;
+ case 'undo':reverse();break;
+ case 'confirm':
+  if(selected>=0){$('callout').textContent='還有選中的牌。點路線放下，或再點手牌取消。';return}
+  if(counts(plan)===0)openSheet('pass');else finish();break;
+ case 'skip':$('sheet').close();panel='';finish();break;
+ case 'new':newMatch();break;
+ case 'again':usePractice(true);newMatch(b.seed);break;
+ case 'switch':usePractice(!practice);newMatch();break;
+ default:openSheet(type);
+ }
+}
+$('tactics-game').addEventListener('click',ev=>{
+ const el=ev.target.closest('button');
+ if(!el||busy||drag||suppress||el.disabled)return;
+ const d=el.dataset;
+ if(d.card!==undefined)choose(+d.card);
+ else if(d.lane!==undefined)place(+d.lane);
+ else if(d.mode!==undefined){mode=+d.mode;save();newMatch()}
+ else if(d.pick!==undefined){
+   b=enhance(b,+d.pick);$('sheet').close();panel='';redraw();playSfx('flip');
+   $('callout').textContent='已強化「'+TALENTS[+d.pick][0]+'」　'+TALENTS[+d.pick][1];
+ }else if(d.retry!==undefined){
+   const i=+d.retry;b=logs[i].before;logs=logs.slice(0,i);
+   usePractice(true);$('sheet').close();panel='';redraw();
+   $('callout').textContent='重試第 '+b.round+' 回合，敵方部署不變。'
+ }else if(d.do)act(d.do)
+});
+$('sheet').addEventListener('cancel',ev=>{ev.preventDefault();closeSheet()});
+$('sheet').addEventListener('click',ev=>{
+ if(ev.target!==$('sheet'))return;
+ const rect=ev.target.getBoundingClientRect();
+ if(ev.clientX<rect.left||ev.clientX>rect.right||ev.clientY<rect.top||ev.clientY>rect.bottom)closeSheet()
+});
+function peek(i){
+ if(selected<0||!canPlace(selected,i))return;
+ const copy=plan.slice();copy[i]=selected;preview(copy,i)
+}
+$('paths').addEventListener('pointerover',ev=>{
+ if(busy||drag||selected<0||ev.pointerType!=='mouse')return;
+ const lane=ev.target.closest('.lane');if(lane&&lane!==ev.relatedTarget?.closest?.('.lane'))peek(+lane.dataset.lane);
+});
+$('paths').addEventListener('pointerout',ev=>{
+ if(!busy&&!drag&&selected>=0&&ev.target.closest('.lane')!==ev.relatedTarget?.closest?.('.lane'))preview()
+});
+$('cards').addEventListener('pointerdown',ev=>{
+ let el=ev.target.closest('.spell');
+ if(!el||busy||ev.button!==0||drag||blocked(+el.dataset.card))return;
+ drag={el,card:+el.dataset.card,id:ev.pointerId,x:ev.clientX,y:ev.clientY,lane:-1}
+});
+document.addEventListener('pointermove',ev=>{
+ if(!drag||drag.id!==ev.pointerId||busy)return;
+ if(!drag.ghost){
+   if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<9)return;
+   selected=drag.card;message='';display();
+   drag.el.setPointerCapture(ev.pointerId);
+   const ghost=drag.el.cloneNode(true);drag.ghost=ghost;ghost.classList.add('floating');ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;document.body.append(ghost);
+ }
+ drag.ghost.style.left=ev.clientX+'px';drag.ghost.style.top=ev.clientY+'px';
+ const i=Number(document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.lane')?.dataset.lane??-1);
+ if(drag.lane!==i){drag.lane=i;preview();if(i>=0)peek(i)}
+});
+function drop(ev){
+ if(!drag||ev.pointerId!==drag.id)return;
+ const last=drag;drag=null;
+ if(!last.ghost)return;
+ last.ghost.remove();suppress=true;setTimeout(()=>suppress=false,70);
+ if(ev.type==='pointerup'&&last.lane>=0)place(last.lane);
+ else{selected=-1;display()}
+}
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('keydown',e=>{
+ if(e.repeat||busy||drag||$('sheet').open||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(/^[1-5]$/.test(e.key))choose(+e.key-1);
+ else if(e.key==='Escape')reverse();
+ else if(selected>=0&&['a','s','d'].includes(e.key.toLowerCase()))place('asd'.indexOf(e.key.toLowerCase()))
+});
+newMatch();
+
+</script></body></html>
